@@ -199,7 +199,8 @@ export function generateFinancialInsights(
       referenceDate,
       dataset.goalContributions,
       dataset.investmentProducts,
-      dataset.sharedGoalPeers?.[weddingGoal.id]
+      dataset.sharedGoalPeers?.[weddingGoal.id],
+      balances
     );
     cards.push({
       id: 'wedding_goal',
@@ -317,7 +318,8 @@ export function answerFinancialQuestion(
       referenceDate,
       dataset.goalContributions,
       dataset.investmentProducts,
-      dataset.sharedGoalPeers?.[wedding.id]
+      dataset.sharedGoalPeers?.[wedding.id],
+      balances
     );
     const halfReq = pr.requiredPerMonth ? Math.ceil(pr.requiredPerMonth / 2) : 0;
     return {

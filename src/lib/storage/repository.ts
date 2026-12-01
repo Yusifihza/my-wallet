@@ -196,10 +196,31 @@ export async function loadSupabaseDataset(
     supabase.from('sheets_sync').select('*').eq('owner_id', userId).maybeSingle(),
   ]);
 
+  const aiMemory: AIMemory = memRes.data
+    ? {
+        patterns: Array.isArray(memRes.data.patterns) ? memRes.data.patterns : [],
+        preferences: memRes.data.preferences ?? {},
+        feedbackLog: Array.isArray(memRes.data.feedback_log) ? memRes.data.feedback_log : [],
+      }
+    : { patterns: [], preferences: {}, feedbackLog: [] };
+
+  let syncedGoalIdSet = new Set<string>();
+  try {
+    const rawSynced = aiMemory.preferences?.synced_wallet_goals;
+    if (rawSynced) {
+      const parsed = JSON.parse(rawSynced);
+      if (Array.isArray(parsed)) {
+        syncedGoalIdSet = new Set(parsed.filter((id): id is string => typeof id === 'string'));
+      }
+    }
+  } catch {
+    // Ignore malformed preference string
+  }
+
   let wallets: Wallet[] = (walletsRes.data ?? []).map(mapWalletFromDb);
   let categories: Category[] = (catsRes.data ?? []).map(mapCategoryFromDb);
   let subcategories: Subcategory[] = (subsRes.data ?? []).map(mapSubFromDb);
-  let goals: Goal[] = (goalsRes.data ?? []).map((r) => mapGoalFromDb(r, userId));
+  let goals: Goal[] = (goalsRes.data ?? []).map((r) => mapGoalFromDb(r, userId, syncedGoalIdSet));
   const transactions: Transaction[] = (txRes.data ?? []).map(mapTxFromDb);
   const valuations: WalletValuation[] = (valRes.data ?? []).map(mapValuationFromDb);
   let templates: QuickTemplate[] = (tplRes.data ?? []).map(mapTemplateFromDb);
@@ -219,14 +240,6 @@ export async function loadSupabaseDataset(
   }
 
   const recurringRules: RecurringRule[] = (recRes.data ?? []).map(mapRecurringFromDb);
-
-  const aiMemory: AIMemory = memRes.data
-    ? {
-        patterns: Array.isArray(memRes.data.patterns) ? memRes.data.patterns : [],
-        preferences: memRes.data.preferences ?? {},
-        feedbackLog: Array.isArray(memRes.data.feedback_log) ? memRes.data.feedback_log : [],
-      }
-    : { patterns: [], preferences: {}, feedbackLog: [] };
 
   const sheetsSync: SheetsSyncConfig = sheetsRes.data
     ? {
@@ -634,8 +647,9 @@ export function mapSubToDb(s: Subcategory, ownerId: string) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function mapGoalFromDb(r: any, viewerUserId?: string): Goal {
+function mapGoalFromDb(r: any, viewerUserId?: string, syncedGoalIds?: Set<string>): Goal {
   const ownerId = r.owner_id ?? undefined;
+  const hasDbSyncFlag = r.sync_wallet_balance !== undefined && r.sync_wallet_balance !== null;
   return {
     id: r.id,
     ownerId,
@@ -645,6 +659,9 @@ function mapGoalFromDb(r: any, viewerUserId?: string): Goal {
     targetAmount: Number(r.target_amount ?? 0),
     deadline: r.deadline ?? null,
     walletId: r.wallet_id ?? null,
+    syncWalletBalance: hasDbSyncFlag
+      ? Boolean(r.sync_wallet_balance)
+      : Boolean(syncedGoalIds?.has(r.id)),
     subcategoryId: r.subcategory_id ?? null,
     priority: Number(r.priority ?? 1),
     color: r.color ?? '#10b981',
@@ -653,8 +670,8 @@ function mapGoalFromDb(r: any, viewerUserId?: string): Goal {
   };
 }
 
-export function mapGoalToDb(g: Goal, ownerId: string) {
-  return {
+export function mapGoalToDb(g: Goal, ownerId: string, includeSyncWalletBalance = false) {
+  const base = {
     id: g.id,
     owner_id: ownerId,
     name: g.name,
@@ -668,6 +685,9 @@ export function mapGoalToDb(g: Goal, ownerId: string) {
     is_shared: g.isShared,
     status: g.status,
   };
+  return includeSyncWalletBalance
+    ? { ...base, sync_wallet_balance: Boolean(g.syncWalletBalance) }
+    : base;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

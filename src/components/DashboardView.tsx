@@ -47,6 +47,7 @@ export function DashboardView() {
     periodLabel,
     periodTransactions,
     periodSummary,
+    walletBalances,
     visibleWalletBalances,
     netWorth,
     openQuickInput,
@@ -674,7 +675,8 @@ export function DashboardView() {
                 nowDate,
                 dataset.goalContributions,
                 dataset.investmentProducts,
-                dataset.sharedGoalPeers?.[g.id]
+                dataset.sharedGoalPeers?.[g.id],
+                walletBalances
               );
               return (
                 <div key={g.id} className="p-3 rounded-xl bg-[var(--mw-surface-2)] space-y-2">

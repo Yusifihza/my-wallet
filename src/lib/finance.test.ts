@@ -650,6 +650,87 @@ describe('Phase 2 & 3: Bibit Multi-Product, Shared Wedding Goal, Dummy Data, Ana
     expect(partnerView.peerLinkedProducts.length).toBe(2);
     expect(partnerView.partnerMarketGain).toBe(300000);
   });
+
+  it('supports existing-balance allocations and auto-synced wallet goals with zero double-counting', () => {
+    const ref = new Date('2026-11-30T00:00:00Z');
+    const wallets = createSeedWallets('2026-11-01').map((w) => {
+      if (w.id === 'w_jago') return { ...w, openingBalance: 4000000 };
+      if (w.id === 'w_bca') return { ...w, openingBalance: 2000000 };
+      return w;
+    });
+
+    const darurat = {
+      ...createSeedGoals()[1],
+      walletId: 'w_jago',
+      syncWalletBalance: true,
+    };
+
+    const txs: Transaction[] = [
+      // Saving 1jt from BCA -> Jago (already reflected inside Jago live balance of 5jt!)
+      {
+        id: 'tx_sync_1',
+        date: '2026-11-10',
+        type: 'saving',
+        subcategoryId: 'sub_sav_darurat',
+        walletId: 'w_bca',
+        toWalletId: 'w_jago',
+        amount: 1000000,
+        fee: 0,
+        goalId: darurat.id,
+        note: 'Top up dana darurat ke Jago',
+        createdAt: '2026-11-10T09:00:00Z',
+      },
+      // Saving 500k to another wallet (Tunai) tagged to Darurat -> still counted!
+      {
+        id: 'tx_other_1',
+        date: '2026-11-12',
+        type: 'saving',
+        subcategoryId: 'sub_sav_darurat',
+        walletId: 'w_bca',
+        toWalletId: 'w_tunai',
+        amount: 500000,
+        fee: 0,
+        goalId: darurat.id,
+        note: 'Cadangan tunai',
+        createdAt: '2026-11-12T09:00:00Z',
+      },
+    ];
+
+    const balances = calculateWalletBalances(wallets, txs);
+    // Jago live balance = 4jt opening + 1jt saving = 5jt
+    expect(balances.find((b) => b.wallet.id === 'w_jago')?.balance).toBe(5000000);
+
+    // Existing allocation (isPartner: false) of 750k from BCA without creating a transaction
+    const existingAlloc: GoalContribution[] = [
+      {
+        id: 'alloc_1',
+        goalId: darurat.id,
+        contributorUserId: 'user_owner',
+        contributorName: 'Iza',
+        isPartner: false,
+        amount: 750000,
+        date: '2026-11-30',
+        productName: 'Saldo BCA',
+        note: 'Alokasi saldo eksisting',
+      },
+    ];
+
+    const prog = calculateGoalProgress(
+      darurat,
+      txs,
+      ref,
+      existingAlloc,
+      [],
+      undefined,
+      balances
+    );
+
+    // Total = 5jt (auto-synced Jago, tx_sync_1 NOT double-counted) + 500k (tx_other_1) + 750k (existing alloc) = 6.25jt
+    expect(prog.syncedWallet?.walletName).toBe('Jago');
+    expect(prog.syncedWallet?.balance).toBe(5000000);
+    expect(prog.mySaved).toBe(6250000);
+    expect(prog.saved).toBe(6250000);
+  });
 });
 
 

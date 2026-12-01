@@ -652,17 +652,46 @@ export function calculateGoalProgress(
   referenceDate = new Date(),
   contributions: GoalContribution[] = [],
   investmentProducts: InvestmentProduct[] = [],
-  sharedPeer?: SharedGoalPeerData
+  sharedPeer?: SharedGoalPeerData,
+  walletBalances: WalletBalanceSummary[] = []
 ) {
+  const viewerRole = sharedPeer?.viewerRole ?? goal.sharedRole ?? 'owner';
+  const syncedWalletSummary =
+    viewerRole !== 'member' && goal.syncWalletBalance && goal.walletId
+      ? walletBalances.find((b) => b.wallet.id === goal.walletId) ?? null
+      : null;
+  const syncedWalletId = syncedWalletSummary?.wallet.id ?? null;
+  const syncedWalletBalance = syncedWalletSummary
+    ? Math.max(0, syncedWalletSummary.balance)
+    : 0;
+
   const linkedProducts = investmentProducts.filter((p) => p.goalId === goal.id);
   const linkedProductIds = new Set(linkedProducts.map((p) => p.id));
-  const productMarketTotal = linkedProducts.reduce((s, p) => s + Math.max(0, p.marketValue), 0);
-  const productInvestedTotal = linkedProducts.reduce((s, p) => s + Math.max(0, p.investedAmount), 0);
-  const hasActiveProducts = productMarketTotal > 0 || productInvestedTotal > 0;
+  // Products inside an already auto-synced wallet are already part of syncedWalletBalance
+  const nonSyncedProducts = syncedWalletId
+    ? linkedProducts.filter((p) => p.walletId !== syncedWalletId)
+    : linkedProducts;
+  const productMarketTotal = nonSyncedProducts.reduce(
+    (s, p) => s + Math.max(0, p.marketValue),
+    0
+  );
+  const allLinkedMarketTotal = linkedProducts.reduce(
+    (s, p) => s + Math.max(0, p.marketValue),
+    0
+  );
+  const productInvestedTotal = linkedProducts.reduce(
+    (s, p) => s + Math.max(0, p.investedAmount),
+    0
+  );
+  const hasActiveProducts = allLinkedMarketTotal > 0 || productInvestedTotal > 0;
 
   let ownTxSaved = 0;
   for (const tx of transactions) {
     if (tx.goalId !== goal.id) continue;
+    // Avoid double-counting deposits already reflected inside the auto-synced wallet balance
+    if (syncedWalletId && (tx.walletId === syncedWalletId || tx.toWalletId === syncedWalletId)) {
+      continue;
+    }
     // Avoid double-counting deposits already tracked in linked investment product values
     if (hasActiveProducts && tx.investmentProductId && linkedProductIds.has(tx.investmentProductId)) {
       continue;
@@ -690,8 +719,7 @@ export function calculateGoalProgress(
     .filter((c) => !c.isPartner)
     .reduce((s, c) => s + c.amount, 0);
 
-  const viewerRole = sharedPeer?.viewerRole ?? goal.sharedRole ?? 'owner';
-  const ownDirect = Math.max(0, ownTxSaved + productMarketTotal);
+  const ownDirect = Math.max(0, syncedWalletBalance + ownTxSaved + productMarketTotal);
   const peerDirect = Math.max(0, peerTxSaved + peerProductMarketTotal);
 
   const mySaved =
@@ -721,11 +749,18 @@ export function calculateGoalProgress(
     mySaved,
     partnerSaved,
     myInvested: productInvestedTotal,
-    myMarketGain: productMarketTotal - productInvestedTotal,
+    myMarketGain: allLinkedMarketTotal - productInvestedTotal,
     partnerInvested: peerProductInvestedTotal,
     partnerMarketGain: peerProductMarketTotal - peerProductInvestedTotal,
     linkedProducts,
     peerLinkedProducts,
+    syncedWallet: syncedWalletSummary
+      ? {
+          walletId: syncedWalletSummary.wallet.id,
+          walletName: syncedWalletSummary.wallet.name,
+          balance: syncedWalletBalance,
+        }
+      : null,
     pct,
     remaining,
     monthsLeft,
@@ -1154,7 +1189,8 @@ export function buildGoogleSheetsPayload(dataset: AppDataset, referenceDate = ne
         referenceDate,
         dataset.goalContributions,
         dataset.investmentProducts,
-        dataset.sharedGoalPeers?.[g.id]
+        dataset.sharedGoalPeers?.[g.id],
+        balances
       );
       return [g.name, g.isShared ? 'Ya' : 'Tidak', g.targetAmount, pr.mySaved, pr.partnerSaved, pr.saved, `${pr.pct}%`, g.deadline ?? '-'];
     }),

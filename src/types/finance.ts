@@ -121,6 +121,7 @@ export interface Goal {
   targetAmount: number;
   deadline: string | null; // YYYY-MM-DD
   walletId: string | null;
+  syncWalletBalance?: boolean; // when true, auto-syncs full live balance of walletId as goal progress
   subcategoryId: string | null;
   priority: number;
   color: string;

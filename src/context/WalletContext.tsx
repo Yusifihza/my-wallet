@@ -1018,6 +1018,32 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [authMode, cloudUserId, commitDataset, dataset.subcategories, showToast]
   );
 
+  const syncGoalWalletPrefs = useCallback(
+    (nextGoals: Goal[], currentMem: AppDataset['aiMemory']) => {
+      const syncedIds = nextGoals
+        .filter((g) => g.syncWalletBalance && g.walletId && g.sharedRole !== 'member')
+        .map((g) => g.id);
+      const nextPrefs: Record<string, string> = {
+        ...currentMem.preferences,
+        synced_wallet_goals: JSON.stringify(syncedIds),
+      };
+      if (authMode === 'supabase' && cloudUserId) {
+        getSupabaseBrowserClient()
+          ?.from('ai_memory')
+          .upsert({
+            owner_id: cloudUserId,
+            patterns: currentMem.patterns,
+            preferences: nextPrefs,
+            feedback_log: currentMem.feedbackLog,
+            updated_at: new Date().toISOString(),
+          })
+          .then(() => {});
+      }
+      return { ...currentMem, preferences: nextPrefs };
+    },
+    [authMode, cloudUserId]
+  );
+
   const addGoal = useCallback(
     (input: Omit<Goal, 'id' | 'priority' | 'status'>) => {
       const goal: Goal = {
@@ -1038,59 +1064,98 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             status: 'pending',
           }
         : null;
-      commitDataset((prev) => ({
-        ...prev,
-        goals: [...prev.goals, goal],
-        goalInvites: autoInvite ? [...prev.goalInvites, autoInvite] : prev.goalInvites,
-      }));
+      commitDataset((prev) => {
+        const nextGoals = [...prev.goals, goal];
+        const nextAiMemory = goal.syncWalletBalance
+          ? syncGoalWalletPrefs(nextGoals, prev.aiMemory)
+          : prev.aiMemory;
+        return {
+          ...prev,
+          goals: nextGoals,
+          aiMemory: nextAiMemory,
+          goalInvites: autoInvite ? [...prev.goalInvites, autoInvite] : prev.goalInvites,
+        };
+      });
       if (authMode === 'supabase' && cloudUserId) {
         const supabase = getSupabaseBrowserClient();
+        const saveInviteIfNeeded = () => {
+          if (autoInvite) {
+            supabase
+              ?.from('goal_invites')
+              .upsert(mapInviteToDb(autoInvite, cloudUserId))
+              .then(() => {});
+          }
+        };
         supabase
           ?.from('goals')
-          .insert(mapGoalToDb(goal, cloudUserId))
+          .insert(mapGoalToDb(goal, cloudUserId, true))
           .then(({ error }) => {
-            if (!error && autoInvite) {
+            if (error && (error.message || '').toLowerCase().includes('sync_wallet_balance')) {
               supabase
-                .from('goal_invites')
-                .upsert(mapInviteToDb(autoInvite, cloudUserId))
-                .then(() => {});
+                .from('goals')
+                .insert(mapGoalToDb(goal, cloudUserId, false))
+                .then(({ error: retryErr }) => {
+                  if (!retryErr) saveInviteIfNeeded();
+                });
+              return;
             }
+            if (!error) saveInviteIfNeeded();
           });
       }
       showToast(`Target "${goal.name}" dibuat`);
     },
-    [authMode, cloudUserId, commitDataset, dataset.goals.length, showToast]
+    [authMode, cloudUserId, commitDataset, dataset.goals.length, showToast, syncGoalWalletPrefs]
   );
 
   const updateGoal = useCallback(
     (goal: Goal) => {
-      commitDataset((prev) => ({
-        ...prev,
-        goals: prev.goals.map((g) => (g.id === goal.id ? goal : g)),
-      }));
+      commitDataset((prev) => {
+        const nextGoals = prev.goals.map((g) => (g.id === goal.id ? goal : g));
+        const nextAiMemory = syncGoalWalletPrefs(nextGoals, prev.aiMemory);
+        return {
+          ...prev,
+          goals: nextGoals,
+          aiMemory: nextAiMemory,
+        };
+      });
       if (authMode === 'supabase' && cloudUserId) {
-        getSupabaseBrowserClient()
+        const supabase = getSupabaseBrowserClient();
+        supabase
           ?.from('goals')
-          .update(mapGoalToDb(goal, cloudUserId))
+          .update(mapGoalToDb(goal, cloudUserId, true))
           .eq('id', goal.id)
-          .then(() => {});
+          .then(({ error }) => {
+            if (error && (error.message || '').toLowerCase().includes('sync_wallet_balance')) {
+              supabase
+                .from('goals')
+                .update(mapGoalToDb(goal, cloudUserId, false))
+                .eq('id', goal.id)
+                .then(() => {});
+            }
+          });
       }
+      showToast(`Target "${goal.name}" diperbarui`);
     },
-    [authMode, cloudUserId, commitDataset]
+    [authMode, cloudUserId, commitDataset, showToast, syncGoalWalletPrefs]
   );
 
   const deleteGoal = useCallback(
     (goalId: string) => {
-      commitDataset((prev) => ({
-        ...prev,
-        goals: prev.goals.filter((g) => g.id !== goalId),
-      }));
+      commitDataset((prev) => {
+        const nextGoals = prev.goals.filter((g) => g.id !== goalId);
+        const nextAiMemory = syncGoalWalletPrefs(nextGoals, prev.aiMemory);
+        return {
+          ...prev,
+          goals: nextGoals,
+          aiMemory: nextAiMemory,
+        };
+      });
       if (authMode === 'supabase' && cloudUserId) {
         getSupabaseBrowserClient()?.from('goals').delete().eq('id', goalId).then(() => {});
       }
       showToast('Target tabungan dihapus');
     },
-    [authMode, cloudUserId, commitDataset, showToast]
+    [authMode, cloudUserId, commitDataset, showToast, syncGoalWalletPrefs]
   );
 
   const joinSharedGoal = useCallback(
@@ -1525,22 +1590,28 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   );
 
   const clearAIMemory = useCallback(() => {
-    commitDataset((prev) => ({
-      ...prev,
-      aiMemory: { patterns: [], preferences: {}, feedbackLog: [] },
-    }));
-    if (authMode === 'supabase' && cloudUserId) {
-      getSupabaseBrowserClient()
-        ?.from('ai_memory')
-        .upsert({
-          owner_id: cloudUserId,
-          patterns: [],
-          preferences: {},
-          feedback_log: [],
-          updated_at: new Date().toISOString(),
-        })
-        .then(() => {});
-    }
+    commitDataset((prev) => {
+      const keptPrefs: Record<string, string> = {};
+      if (prev.aiMemory.preferences?.synced_wallet_goals) {
+        keptPrefs.synced_wallet_goals = prev.aiMemory.preferences.synced_wallet_goals;
+      }
+      if (authMode === 'supabase' && cloudUserId) {
+        getSupabaseBrowserClient()
+          ?.from('ai_memory')
+          .upsert({
+            owner_id: cloudUserId,
+            patterns: [],
+            preferences: keptPrefs,
+            feedback_log: [],
+            updated_at: new Date().toISOString(),
+          })
+          .then(() => {});
+      }
+      return {
+        ...prev,
+        aiMemory: { patterns: [], preferences: keptPrefs, feedbackLog: [] },
+      };
+    });
     showToast('AI Memory dibersihkan');
   }, [authMode, cloudUserId, commitDataset, showToast]);
 

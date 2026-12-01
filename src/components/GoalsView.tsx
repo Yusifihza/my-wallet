@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   KeyRound,
+  Link2,
   LogOut,
   Pencil,
   Plus,
@@ -15,6 +16,7 @@ import {
   TrendingUp,
   UserPlus,
   Users,
+  Wallet as WalletIcon,
   X,
 } from 'lucide-react';
 import { DynamicIcon } from '@/components/IconMap';
@@ -35,6 +37,7 @@ export function GoalsView() {
     nowDate,
     authMode,
     syncingCloud,
+    walletBalances,
     refreshCloudData,
     openQuickInput,
     addGoal,
@@ -48,6 +51,10 @@ export function GoalsView() {
   } = useWallet();
   const privacy = dataset.profile.privacyMode;
 
+  const assetWalletBalances = walletBalances.filter(
+    (b) => b.wallet.kind === 'asset' && !b.wallet.archived && !b.wallet.hidden
+  );
+
   // Create / Edit Goal modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
@@ -56,6 +63,16 @@ export function GoalsView() {
   const [deadline, setDeadline] = useState('');
   const [isShared, setIsShared] = useState(false);
   const [icon, setIcon] = useState('target');
+  const [syncWallet, setSyncWallet] = useState(false);
+  const [goalWalletId, setGoalWalletId] = useState<string>('');
+
+  // Existing Balance Allocation modal (no wallet-to-wallet transaction!)
+  const [allocGoal, setAllocGoal] = useState<Goal | null>(null);
+  const [allocIsMember, setAllocIsMember] = useState(false);
+  const [allocWalletId, setAllocWalletId] = useState('');
+  const [allocAmt, setAllocAmt] = useState('');
+  const [allocDate, setAllocDate] = useState('');
+  const [allocNote, setAllocNote] = useState('');
 
   // Partner / Manual Contribution modal
   const [contribGoal, setContribGoal] = useState<Goal | null>(null);
@@ -87,6 +104,12 @@ export function GoalsView() {
     setDeadline('');
     setIsShared(false);
     setIcon('target');
+    setSyncWallet(false);
+    setGoalWalletId(
+      assetWalletBalances.find((b) => b.wallet.group === 'bank')?.wallet.id ??
+        assetWalletBalances[0]?.wallet.id ??
+        ''
+    );
     setModalOpen(true);
   };
 
@@ -97,7 +120,47 @@ export function GoalsView() {
     setDeadline(goal.deadline ?? '');
     setIsShared(goal.isShared);
     setIcon(goal.icon);
+    setSyncWallet(Boolean(goal.syncWalletBalance));
+    setGoalWalletId(
+      goal.walletId && assetWalletBalances.some((b) => b.wallet.id === goal.walletId)
+        ? goal.walletId
+        : assetWalletBalances[0]?.wallet.id ?? ''
+    );
     setModalOpen(true);
+  };
+
+  const openAllocModal = (goal: Goal, isMember: boolean) => {
+    const defaultWallet =
+      (!isMember &&
+        goal.walletId &&
+        assetWalletBalances.find((b) => b.wallet.id === goal.walletId)) ||
+      assetWalletBalances.find((b) => b.balance > 0 && b.wallet.group !== 'investment') ||
+      assetWalletBalances.find((b) => b.balance > 0) ||
+      assetWalletBalances[0];
+    setAllocGoal(goal);
+    setAllocIsMember(isMember);
+    setAllocWalletId(defaultWallet?.wallet.id ?? '');
+    setAllocAmt('');
+    setAllocDate(todayISO());
+    setAllocNote('');
+  };
+
+  const handleAllocSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!allocGoal) return;
+    const amount = parseAmountExpression(allocAmt).value;
+    if (amount <= 0) return;
+    const chosenWallet = assetWalletBalances.find((b) => b.wallet.id === allocWalletId)?.wallet;
+    addGoalContribution({
+      goalId: allocGoal.id,
+      contributorName: dataset.profile.displayName || 'Aku',
+      isPartner: allocIsMember,
+      amount,
+      date: allocDate || todayISO(),
+      productName: chosenWallet ? `Saldo ${chosenWallet.name}` : 'Saldo Eksisting',
+      note: allocNote.trim() || `Alokasi saldo eksisting`,
+    });
+    setAllocGoal(null);
   };
 
   const openInviteModal = (goal: Goal) => {
@@ -177,6 +240,12 @@ export function GoalsView() {
     const targetAmount = parseAmountExpression(targetStr).value;
     if (!name.trim() || targetAmount <= 0) return;
 
+    const resolvedWalletId = syncWallet
+      ? goalWalletId || null
+      : editingGoal?.walletId ??
+        dataset.wallets.find((w) => w.group === 'investment')?.id ??
+        null;
+
     if (editingGoal) {
       updateGoal({
         ...editingGoal,
@@ -184,6 +253,8 @@ export function GoalsView() {
         icon,
         targetAmount,
         deadline: deadline || null,
+        walletId: resolvedWalletId,
+        syncWalletBalance: Boolean(syncWallet && resolvedWalletId),
         color: isShared ? '#10b981' : '#38bdf8',
         isShared,
       });
@@ -193,7 +264,8 @@ export function GoalsView() {
         icon,
         targetAmount,
         deadline: deadline || null,
-        walletId: dataset.wallets.find((w) => w.group === 'investment')?.id ?? null,
+        walletId: resolvedWalletId,
+        syncWalletBalance: Boolean(syncWallet && resolvedWalletId),
         subcategoryId:
           dataset.subcategories.find((s) => s.name === 'Umum' && s.categoryId === 'cat_sav_tabungan')
             ?.id ?? null,
@@ -312,7 +384,8 @@ export function GoalsView() {
             nowDate,
             dataset.goalContributions,
             dataset.investmentProducts,
-            sharedPeer
+            sharedPeer,
+            walletBalances
           );
           const invite = dataset.goalInvites.find((i) => i.goalId === g.id);
           const isMember = g.sharedRole === 'member' || sharedPeer?.viewerRole === 'member';
@@ -603,14 +676,30 @@ export function GoalsView() {
                   </div>
                 )}
 
-                {/* Manual Contributions Recent List */}
-                {g.isShared && contribHistory.length > 0 && (
+                {/* Auto-Synced Wallet Strip (if user linked a dedicated wallet balance) */}
+                {prog.syncedWallet && (
+                  <div className="p-3 rounded-2xl bg-[var(--mw-primary-soft)] border border-[var(--mw-border)] flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--mw-primary)] min-w-0">
+                      <Link2 className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        Sinkron otomatis · Saldo {prog.syncedWallet.walletName}
+                      </span>
+                    </span>
+                    <span className="font-bold tab-num text-[var(--mw-text)] shrink-0">
+                      {formatIDR(prog.syncedWallet.balance, privacy)}
+                    </span>
+                  </div>
+                )}
+
+                {/* Manual Allocations & Contributions Recent List (Personal & Shared) */}
+                {contribHistory.length > 0 && (
                   <div className="p-3 rounded-2xl bg-[var(--mw-surface-2)]/70 border border-[var(--mw-border)] space-y-1.5 text-xs">
                     <div className="font-semibold text-[var(--mw-text-muted)]">
-                      Riwayat Setoran Manual ({contribHistory.length})
+                      Riwayat Alokasi &amp; Setoran Manual ({contribHistory.length})
                     </div>
                     <div className="space-y-1 max-h-28 overflow-y-auto mw-scroll pr-1">
                       {contribHistory.map((c) => {
+                        const isMine = isMember ? c.isPartner : !c.isPartner;
                         const canDelete =
                           authMode !== 'supabase' ||
                           !isMember ||
@@ -630,7 +719,10 @@ export function GoalsView() {
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="font-semibold tab-num text-[var(--mw-saving)]">
+                              <span
+                                className="font-semibold tab-num"
+                                style={{ color: isMine ? 'var(--mw-primary)' : 'var(--mw-saving)' }}
+                              >
                                 +{formatIDR(c.amount, privacy)}
                               </span>
                               {canDelete && (
@@ -638,7 +730,7 @@ export function GoalsView() {
                                   type="button"
                                   onClick={() => deleteGoalContribution(c.id)}
                                   className="p-1 rounded text-[var(--mw-text-dim)] hover:text-red-400 cursor-pointer"
-                                  title="Hapus setoran"
+                                  title="Hapus alokasi/setoran"
                                 >
                                   <X className="w-3 h-3" />
                                 </button>
@@ -684,10 +776,19 @@ export function GoalsView() {
                       toWalletId: isMember ? undefined : g.walletId ?? undefined,
                     })
                   }
-                  className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-semibold text-white transition cursor-pointer"
+                  className="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs font-semibold text-white transition cursor-pointer"
                   style={{ background: 'var(--mw-primary)' }}
                 >
-                  {isMember ? '+ Nabung dari Dompetku' : '+ Setor Danaku'}
+                  {isMember ? '+ Nabung dari Dompetku' : '+ Setor Baru'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAllocModal(g, isMember)}
+                  className="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] text-[var(--mw-text)] border border-[var(--mw-border)] inline-flex items-center gap-1.5 transition cursor-pointer"
+                  title="Alokasikan tabungan eksisting yang sudah ada di wallet tanpa membuat transaksi baru"
+                >
+                  <WalletIcon className="w-3.5 h-3.5 text-[var(--mw-primary)]" />
+                  <span>Alokasi Saldo</span>
                 </button>
                 {g.isShared && !isMember && (
                   <>
@@ -708,15 +809,6 @@ export function GoalsView() {
                       <span>Undang</span>
                     </button>
                   </>
-                )}
-                {g.isShared && isMember && (
-                  <button
-                    type="button"
-                    onClick={() => openContribModal(g, true)}
-                    className="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] text-[var(--mw-saving)] border border-[var(--mw-border)] transition cursor-pointer"
-                  >
-                    + Catat Setoranku
-                  </button>
                 )}
               </div>
             </div>
@@ -815,7 +907,7 @@ export function GoalsView() {
         >
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-md mw-card rounded-3xl p-5 space-y-4 animate-sheet-up"
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto mw-scroll mw-card rounded-3xl p-5 space-y-4 animate-sheet-up"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-[var(--mw-text)]">
@@ -891,6 +983,44 @@ export function GoalsView() {
                 </div>
               </div>
 
+              <div className="p-3 rounded-2xl bg-[var(--mw-surface-2)] border border-[var(--mw-border)] space-y-2.5">
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={syncWallet}
+                    onChange={(e) => setSyncWallet(e.target.checked)}
+                    className="accent-emerald-500 mt-0.5"
+                  />
+                  <span className="text-[var(--mw-text)] leading-relaxed">
+                    <b>Hubungkan saldo wallet otomatis</b> — seluruh saldo di 1 wallet khusus langsung
+                    dihitung sebagai progres goal ini
+                  </span>
+                </label>
+
+                {syncWallet && (
+                  <div className="space-y-1.5 pt-1">
+                    <label className="block text-[var(--mw-text-muted)]">
+                      Pilih Wallet Khusus Goal Ini
+                    </label>
+                    <select
+                      value={goalWalletId}
+                      onChange={(e) => setGoalWalletId(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--mw-surface)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)]"
+                    >
+                      {assetWalletBalances.map((b) => (
+                        <option key={b.wallet.id} value={b.wallet.id}>
+                          {b.wallet.name} (Saldo: {formatIDR(b.balance, privacy)})
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[11px] text-[var(--mw-text-dim)] leading-relaxed">
+                      Cocok untuk rekening/kantong khusus (mis. Dana Darurat). Saldo awal &amp;
+                      pemasukan ke wallet ini otomatis masuk ke goal tanpa terhitung ganda.
+                    </p>
+                  </div>
+                )}
+              </div>
+
               <label className="flex items-center gap-2 pt-1 cursor-pointer">
                 <input
                   type="checkbox"
@@ -923,6 +1053,178 @@ export function GoalsView() {
           </form>
         </div>
       )}
+
+      {/* Existing Balance Allocation Modal (Alokasi Saldo Eksisting — zero wallet mutation!) */}
+      {allocGoal && (() => {
+        const selectedBal =
+          assetWalletBalances.find((b) => b.wallet.id === allocWalletId) ?? null;
+        const parsedAmt = parseAmountExpression(allocAmt).value;
+        const allocProg = calculateGoalProgress(
+          allocGoal,
+          dataset.transactions,
+          nowDate,
+          dataset.goalContributions,
+          dataset.investmentProducts,
+          dataset.sharedGoalPeers?.[allocGoal.id],
+          walletBalances
+        );
+        const alreadyAutoSynced =
+          !allocIsMember &&
+          Boolean(allocGoal.syncWalletBalance) &&
+          allocGoal.walletId === allocWalletId;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: 'var(--mw-backdrop)' }}
+          >
+            <form
+              onSubmit={handleAllocSubmit}
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto mw-scroll mw-card rounded-3xl p-5 space-y-4 animate-sheet-up"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-[var(--mw-text)] inline-flex items-center gap-2 min-w-0">
+                  <WalletIcon className="w-4 h-4 text-[var(--mw-primary)] shrink-0" />
+                  <span className="truncate">Alokasi Saldo · {allocGoal.name}</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setAllocGoal(null)}
+                  className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-[11px] text-[var(--mw-text-muted)] bg-[var(--mw-primary-soft)] border border-[var(--mw-border)] p-3 rounded-2xl leading-relaxed">
+                Masukkan tabungan eksisting yang <b>sudah tersimpan di wallet</b> ke target{' '}
+                <b>{allocGoal.name}</b>. Saldo wallet &amp; laporan cashflow bulananmu{' '}
+                <b>tidak akan berubah atau terpotong</b>.
+              </p>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block text-[var(--mw-text-muted)] mb-1">
+                    Wallet Tempat Dana Tersimpan
+                  </label>
+                  <select
+                    value={allocWalletId}
+                    onChange={(e) => setAllocWalletId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)]"
+                  >
+                    {assetWalletBalances.map((b) => (
+                      <option key={b.wallet.id} value={b.wallet.id}>
+                        {b.wallet.name} · Saldo {formatIDR(b.balance, privacy)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {alreadyAutoSynced && (
+                  <div
+                    className="p-2.5 rounded-xl text-[11px] leading-relaxed"
+                    style={{ background: 'var(--mw-warn-soft)', color: 'var(--mw-warn)' }}
+                  >
+                    Wallet ini sudah terhubung otomatis ke goal ini — seluruh saldonya sudah
+                    dihitung otomatis agar tidak terhitung ganda.
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[var(--mw-text-muted)] mb-1">
+                    Nominal yang Dialokasikan
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    value={allocAmt}
+                    onChange={(e) => setAllocAmt(e.target.value)}
+                    placeholder="Mis. 2jt atau 750rb"
+                    className="w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)]"
+                  />
+
+                  {/* Quick-fill shortcuts from selected wallet balance */}
+                  {selectedBal && selectedBal.balance > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      <button
+                        type="button"
+                        onClick={() => setAllocAmt(String(Math.round(selectedBal.balance)))}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--mw-primary-soft)] text-[var(--mw-primary)] cursor-pointer"
+                      >
+                        Semua saldo ({formatIDR(selectedBal.balance, privacy)})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAllocAmt(String(Math.round(selectedBal.balance / 2)))}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] cursor-pointer"
+                      >
+                        50% saldo
+                      </button>
+                      {allocProg.remaining > 0 && allocProg.remaining < selectedBal.balance && (
+                        <button
+                          type="button"
+                          onClick={() => setAllocAmt(String(Math.round(allocProg.remaining)))}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] cursor-pointer"
+                        >
+                          Sisa target ({formatIDR(allocProg.remaining, privacy)})
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {selectedBal && parsedAmt > Math.max(0, selectedBal.balance) && (
+                    <p className="text-[11px] mt-1.5" style={{ color: 'var(--mw-warn)' }}>
+                      Catatan: nominal melebihi saldo {selectedBal.wallet.name} saat ini (
+                      {formatIDR(selectedBal.balance, privacy)}). Tetap bisa disimpan jika diinginkan.
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[var(--mw-text-muted)] mb-1">Tanggal</label>
+                    <input
+                      type="date"
+                      value={allocDate}
+                      onChange={(e) => setAllocDate(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[var(--mw-text-muted)] mb-1">Catatan</label>
+                    <input
+                      type="text"
+                      value={allocNote}
+                      onChange={(e) => setAllocNote(e.target.value)}
+                      placeholder="Mis. Tabungan eksisting"
+                      className="w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAllocGoal(null)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-medium bg-[var(--mw-surface-2)] text-[var(--mw-text)] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={parsedAmt <= 0}
+                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                  style={{ background: 'var(--mw-primary)' }}
+                >
+                  Simpan ke Goal
+                </button>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
 
       {/* Partner / Manual Contribution Modal */}
       {contribGoal && (
