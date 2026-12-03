@@ -138,6 +138,12 @@ export function DashboardView() {
       }));
   }, [drillCatId, expenseBudgets.items]);
 
+  // Total Rupiah of whatever donut is currently displayed (follows period + drill-down)
+  const donutTotal = useMemo(
+    () => donutData.reduce((sum, item) => sum + item.value, 0),
+    [donutData]
+  );
+
   const drillCatName = drillCatId
     ? dataset.categories.find((c) => c.id === drillCatId)?.name ?? ''
     : '';
@@ -514,25 +520,33 @@ export function DashboardView() {
 
         {/* Expense Donut with Category -> Sub-Category Drill-down */}
         <div className="lg:col-span-5 mw-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-[var(--mw-text)]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--mw-text)] truncate">
                 {drillCatId ? `Detail: ${drillCatName}` : 'Komposisi Pengeluaran'}
               </h2>
               <p className="text-xs text-[var(--mw-text-muted)]">
                 {drillCatId ? 'Breakdown per sub-kategori' : 'Klik kategori untuk drill-down'}
               </p>
+              {drillCatId && (
+                <button
+                  type="button"
+                  onClick={() => setDrillCatId(null)}
+                  className="mt-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-[var(--mw-surface-2)] text-[var(--mw-text)] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  Semua
+                </button>
+              )}
             </div>
-            {drillCatId && (
-              <button
-                type="button"
-                onClick={() => setDrillCatId(null)}
-                className="px-2.5 py-1 rounded-xl text-xs font-medium bg-[var(--mw-surface-2)] text-[var(--mw-text)] inline-flex items-center gap-1 cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                Semua
-              </button>
-            )}
+            <div className="text-right shrink-0">
+              <p className="text-[11px] text-[var(--mw-text-muted)]">
+                {drillCatId ? 'Total kategori' : 'Total pengeluaran'}
+              </p>
+              <p className="text-base sm:text-lg font-bold tab-num text-[var(--mw-text)] leading-tight">
+                {formatIDR(donutTotal, privacy)}
+              </p>
+            </div>
           </div>
 
           {donutData.length === 0 ? (
