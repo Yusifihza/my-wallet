@@ -20,11 +20,11 @@ const PLACEHOLDERS = [
 ];
 
 const TYPE_STYLE: Record<ChatTxType, { color: string; bg: string }> = {
-  expense: { color: 'var(--mw-expense)', bg: 'var(--mw-expense-soft)' },
-  income: { color: 'var(--mw-income)', bg: 'var(--mw-income-soft)' },
-  saving: { color: 'var(--mw-saving)', bg: 'var(--mw-saving-soft)' },
-  saving_withdrawal: { color: 'var(--mw-warn)', bg: 'var(--mw-warn-soft)' },
-  transfer: { color: 'var(--mw-transfer)', bg: 'var(--mw-transfer-soft)' },
+  expense: { color: '#ffffff', bg: '#dc2626' },
+  income: { color: '#ffffff', bg: '#059669' },
+  saving: { color: '#ffffff', bg: '#0284c7' },
+  saving_withdrawal: { color: '#ffffff', bg: '#d97706' },
+  transfer: { color: '#ffffff', bg: '#475569' },
 };
 
 export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: boolean }) {
@@ -121,9 +121,11 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
         {parsed && previewStyle && (
           <div className="flex flex-wrap items-center gap-1.5 px-1 animate-sheet-up">
             <div
-              className="max-w-full inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-2xl border bg-[var(--mw-surface)]/95 backdrop-blur-md shadow-md text-[11px] leading-snug"
+              className="max-w-full inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-2xl border text-[11px] leading-snug"
               style={{
-                borderColor: parsed.valid ? 'var(--mw-border)' : 'var(--mw-warn)',
+                background: 'var(--mw-chat-bg)',
+                borderColor: parsed.valid ? 'var(--mw-chat-border)' : 'var(--mw-chat-warn)',
+                boxShadow: 'var(--mw-chat-shadow)',
               }}
             >
               <span
@@ -135,49 +137,55 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
 
               {previewSub && parsed.type !== 'transfer' && (
                 <>
-                  <span className="text-[var(--mw-text-dim)]">•</span>
-                  <span className="font-medium text-[var(--mw-text)] truncate max-w-[140px]">
+                  <span className="text-[var(--mw-chat-placeholder)]">•</span>
+                  <span className="font-semibold text-[var(--mw-chat-text)] truncate max-w-[140px]">
                     {previewSub}
                   </span>
                 </>
               )}
 
-              <span className="text-[var(--mw-text-dim)]">•</span>
-              <span className="font-bold tab-num text-[var(--mw-text)]">
+              <span className="text-[var(--mw-chat-placeholder)]">•</span>
+              <span className="font-bold tab-num text-[var(--mw-chat-text)]">
                 {parsed.amount > 0 ? formatIDR(parsed.amount, privacy) : 'Rp—'}
               </span>
 
-              <span className="text-[var(--mw-text-dim)]">•</span>
+              <span className="text-[var(--mw-chat-placeholder)]">•</span>
               {isTransferLike ? (
-                <span className="text-[var(--mw-text-muted)] font-medium">
+                <span className="text-[var(--mw-chat-text)] opacity-85 font-medium">
                   {walletName(parsed.walletId)} ➔ {walletName(parsed.toWalletId)}
                 </span>
               ) : (
-                <span className="text-[var(--mw-text-muted)] font-medium">
+                <span className="text-[var(--mw-chat-text)] opacity-85 font-medium">
                   {walletName(parsed.walletId)}
                 </span>
               )}
 
               {previewGoal && (
-                <span className="text-[10px] font-semibold text-[var(--mw-saving)]">
+                <span
+                  className="text-[10px] font-semibold"
+                  style={{ color: 'var(--mw-chat-saving)' }}
+                >
                   · Goal: {previewGoal}
                 </span>
               )}
 
               {parsed.fee > 0 && isTransferLike && (
-                <span className="text-[10px] font-semibold tab-num text-[var(--mw-warn)]">
+                <span
+                  className="text-[10px] font-semibold tab-num"
+                  style={{ color: 'var(--mw-chat-warn)' }}
+                >
                   + Adm {formatIDR(parsed.fee, privacy)}
                 </span>
               )}
 
               {parsed.date !== today && (
-                <span className="text-[10px] font-medium text-[var(--mw-text-dim)]">
+                <span className="text-[10px] font-medium text-[var(--mw-chat-placeholder)]">
                   • {formatDateID(parsed.date, today)}
                 </span>
               )}
 
               {parsed.note && (
-                <span className="text-[10px] text-[var(--mw-text-dim)] truncate max-w-[120px]">
+                <span className="text-[10px] text-[var(--mw-chat-placeholder)] truncate max-w-[120px]">
                   “{parsed.note}”
                 </span>
               )}
@@ -185,7 +193,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
               {!parsed.valid && parsed.warnings[0] && (
                 <span
                   className="inline-flex items-center gap-1 font-semibold text-[10px]"
-                  style={{ color: 'var(--mw-warn)' }}
+                  style={{ color: 'var(--mw-chat-warn)' }}
                 >
                   <AlertTriangle className="w-3 h-3 shrink-0" />
                   {parsed.warnings[0]}
@@ -198,9 +206,17 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
         {/* FLOATING PILL CHAT BAR */}
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full bg-[var(--mw-surface)]/95 backdrop-blur-md border border-[var(--mw-border)] shadow-xl transition focus-within:border-[var(--mw-primary)] focus-within:ring-2 focus-within:ring-[var(--mw-primary)]/20"
+          className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full border-[1.5px] border-[var(--mw-chat-border)] transition focus-within:border-[var(--mw-primary)] focus-within:ring-2 focus-within:ring-[var(--mw-primary)]/30"
+          style={{
+            background: 'var(--mw-chat-bg)',
+            boxShadow: 'var(--mw-chat-shadow)',
+          }}
         >
-          <Sparkles className="w-4 h-4 shrink-0 text-[var(--mw-primary)]" aria-hidden="true" />
+          <Sparkles
+            className="w-4 h-4 shrink-0"
+            style={{ color: 'var(--mw-chat-icon)' }}
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -210,7 +226,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
             onChange={(e) => setText(e.target.value)}
             placeholder={PLACEHOLDERS[placeholderIdx]}
             aria-label="Catat transaksi cepat dengan ketikan natural"
-            className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[var(--mw-text)] placeholder:text-[var(--mw-text-dim)] focus:outline-none py-1"
+            className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[var(--mw-chat-text)] placeholder:text-[var(--mw-chat-placeholder)] focus:outline-none py-1"
           />
           {text && (
             <button
@@ -220,7 +236,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
                 inputRef.current?.focus();
               }}
               aria-label="Bersihkan ketikan"
-              className="p-1.5 rounded-full text-[var(--mw-text-dim)] hover:text-[var(--mw-text)] hover:bg-[var(--mw-surface-2)] transition cursor-pointer shrink-0"
+              className="p-1.5 rounded-full text-[var(--mw-chat-placeholder)] hover:text-[var(--mw-chat-text)] hover:bg-[var(--mw-chat-hover-bg)] transition cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -233,13 +249,14 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
             style={
               parsed?.valid
                 ? {
-                    background: 'linear-gradient(135deg, #0d9488 0%, #059669 100%)',
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                     color: '#ffffff',
+                    boxShadow: '0 4px 12px rgba(5, 150, 105, 0.4)',
                     cursor: 'pointer',
                   }
                 : {
-                    background: 'var(--mw-surface-2)',
-                    color: 'var(--mw-text-dim)',
+                    background: 'var(--mw-chat-btn-idle-bg)',
+                    color: 'var(--mw-chat-btn-idle-fg)',
                     cursor: 'not-allowed',
                   }
             }
