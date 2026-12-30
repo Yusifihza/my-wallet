@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { AuthScreen } from '@/components/AuthScreen';
+import { FloatingChatBar } from '@/components/FloatingChatBar';
 import { OnboardingWizard } from '@/components/OnboardingWizard';
 import { QuickInputSheet } from '@/components/QuickInputSheet';
 import { ReceiptScannerModal } from '@/components/ReceiptScannerModal';
@@ -84,11 +85,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <AuthScreen />;
   }
 
+  const forceMobile = viewMode === 'mobile';
+  const forceDesktop = viewMode === 'desktop';
+  const showChatBar = !pathname.startsWith('/advisor') && dataset.profile.onboardingCompleted;
+
+  const toastPositionClass = showChatBar
+    ? forceMobile
+      ? 'fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-50 animate-sheet-up'
+      : forceDesktop
+        ? 'fixed bottom-20 right-6 w-96 z-50 animate-sheet-up'
+        : 'fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] md:bottom-20 right-4 left-4 md:left-auto md:w-96 z-50 animate-sheet-up'
+    : 'fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 animate-sheet-up';
+
   const toastBanner = toast ? (
-    <div className="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 animate-sheet-up">
+    <div className={toastPositionClass}>
       <div className="px-4 py-3 rounded-2xl bg-[var(--mw-surface)] border border-[var(--mw-border)] shadow-xl flex items-center justify-between gap-3 text-xs">
         <span className="text-[var(--mw-text)] font-medium truncate">{toast.text}</span>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          {toast.action && toast.actionLabel && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.action?.();
+                dismissToast();
+              }}
+              className="font-bold text-[var(--mw-text)] hover:underline cursor-pointer"
+            >
+              {toast.actionLabel}
+            </button>
+          )}
           {toast.undo && (
             <button
               type="button"
@@ -124,8 +149,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isDark = dataset.profile.theme !== 'light';
   const privacy = dataset.profile.privacyMode;
-  const forceMobile = viewMode === 'mobile';
-  const forceDesktop = viewMode === 'desktop';
 
   return (
     <div
@@ -365,10 +388,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main
           className={`flex-1 w-full mx-auto ${
             forceMobile
-              ? 'px-4 py-4 pb-24'
+              ? showChatBar
+                ? 'px-4 py-4 pb-44'
+                : 'px-4 py-4 pb-24'
               : forceDesktop
-                ? 'max-w-7xl px-6 py-6 pb-8'
-                : 'max-w-7xl px-4 md:px-6 py-4 md:py-6 pb-24 md:pb-8'
+                ? showChatBar
+                  ? 'max-w-7xl px-6 py-6 pb-28'
+                  : 'max-w-7xl px-6 py-6 pb-8'
+                : showChatBar
+                  ? 'max-w-7xl px-4 md:px-6 py-4 md:py-6 pb-44 md:pb-28'
+                  : 'max-w-7xl px-4 md:px-6 py-4 md:py-6 pb-24 md:pb-8'
           }`}
         >
           {children}
@@ -524,6 +553,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
+
+      {/* FLOATING QUICK-INPUT CHAT BAR */}
+      <FloatingChatBar mobileMenuOpen={mobileMenuOpen} />
 
       {/* GLOBAL QUICK INPUT SHEET */}
       <QuickInputSheet />

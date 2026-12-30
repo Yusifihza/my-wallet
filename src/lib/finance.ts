@@ -521,7 +521,10 @@ export function calculateCategoryBudgets(
       if (tx.type === 'expense' && tx.subcategoryId) {
         spentBySub.set(tx.subcategoryId, (spentBySub.get(tx.subcategoryId) ?? 0) + tx.amount);
       }
-      if (tx.type === 'transfer' && tx.fee > 0) {
+      if (
+        (tx.type === 'transfer' || tx.type === 'saving' || tx.type === 'saving_withdrawal') &&
+        tx.fee > 0
+      ) {
         transferFeeExpense += tx.fee;
       }
     } else if (type === 'saving') {

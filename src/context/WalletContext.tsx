@@ -76,6 +76,15 @@ export interface ToastMessage {
   id: string;
   text: string;
   undo?: () => void;
+  actionLabel?: string;
+  action?: () => void;
+  durationMs?: number;
+}
+
+export interface AddTransactionOptions {
+  toastText?: string;
+  toastDurationMs?: number;
+  includeEditAction?: boolean;
 }
 
 export interface AuthActionResult {
@@ -127,7 +136,10 @@ interface WalletContextValue {
   signOut: () => Promise<void>;
   refreshCloudData: (silent?: boolean) => Promise<void>;
   // Mutations — Phase 1
-  addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void;
+  addTransaction: (
+    tx: Omit<Transaction, 'id' | 'createdAt'>,
+    options?: AddTransactionOptions
+  ) => Transaction;
   addTransactionsBatch: (txs: Omit<Transaction, 'id' | 'createdAt'>[], batchLabel?: string) => void;
   updateTransaction: (tx: Transaction) => void;
   deleteTransaction: (txId: string) => void;
@@ -205,10 +217,24 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const lastCloudSyncRef = useRef<number>(0);
 
-  const showToast = useCallback((text: string, undo?: () => void) => {
-    const id = generateUUID();
-    setToast({ id, text, undo });
-  }, []);
+  const showToast = useCallback(
+    (
+      text: string,
+      undo?: () => void,
+      options?: { actionLabel?: string; action?: () => void; durationMs?: number }
+    ) => {
+      const id = generateUUID();
+      setToast({
+        id,
+        text,
+        undo,
+        actionLabel: options?.actionLabel,
+        action: options?.action,
+        durationMs: options?.durationMs,
+      });
+    },
+    []
+  );
 
   const setViewMode = useCallback(
     (mode: ViewModePreference) => {
@@ -224,10 +250,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  // Auto-dismiss toast after 5s
+  // Auto-dismiss toast (default 5s, customizable e.g. 4s for chat quick-input)
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 5000);
+    const t = setTimeout(() => setToast(null), toast.durationMs ?? 5000);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -567,7 +593,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   // ==================== MUTATIONS — PHASE 1 ====================
 
   const addTransaction = useCallback(
-    (input: Omit<Transaction, 'id' | 'createdAt'>) => {
+    (input: Omit<Transaction, 'id' | 'createdAt'>, options?: AddTransactionOptions): Transaction => {
       const tx: Transaction = {
         ...input,
         id: generateUUID(),
@@ -633,7 +659,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         adjustment: 'Koreksi Saldo',
       };
       showToast(
-        `${labelMap[tx.type]} ${formatIDR(Math.abs(tx.amount), dataset.profile.privacyMode)} tersimpan`,
+        options?.toastText ??
+          `${labelMap[tx.type]} ${formatIDR(Math.abs(tx.amount), dataset.profile.privacyMode)} tersimpan`,
         () => {
           commitDataset((prev) => ({
             ...prev,
@@ -654,8 +681,21 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           if (authMode === 'supabase' && cloudUserId) {
             getSupabaseBrowserClient()?.from('transactions').delete().eq('id', tx.id).then(() => {});
           }
-        }
+        },
+        options?.includeEditAction
+          ? {
+              actionLabel: 'Edit',
+              action: () => {
+                setQuickInputPreset({ mode: 'edit', transaction: tx });
+                setQuickInputOpen(true);
+              },
+              durationMs: options?.toastDurationMs ?? 4000,
+            }
+          : options?.toastDurationMs
+            ? { durationMs: options.toastDurationMs }
+            : undefined
       );
+      return tx;
     },
     [
       authMode,

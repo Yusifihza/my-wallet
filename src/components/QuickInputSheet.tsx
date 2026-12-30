@@ -293,7 +293,7 @@ function QuickInputSheetInner() {
       walletId: fromWallet.id,
       toWalletId: tab === 'transfer' || tab === 'saving' ? toWallet?.id ?? null : null,
       amount,
-      fee: tab === 'transfer' ? fee : 0,
+      fee: tab === 'transfer' || tab === 'saving' ? fee : 0,
       goalId: tab === 'saving' ? goalId : null,
       investmentProductId: validProductId,
       note: note.trim(),
