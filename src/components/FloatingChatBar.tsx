@@ -20,11 +20,11 @@ const PLACEHOLDERS = [
 ];
 
 const TYPE_STYLE: Record<ChatTxType, { color: string; bg: string }> = {
-  expense: { color: '#ffffff', bg: '#dc2626' },
-  income: { color: '#ffffff', bg: '#059669' },
+  expense: { color: '#ffffff', bg: '#ef4444' },
+  income: { color: '#047857', bg: '#ffffff' },
   saving: { color: '#ffffff', bg: '#0284c7' },
   saving_withdrawal: { color: '#ffffff', bg: '#d97706' },
-  transfer: { color: '#ffffff', bg: '#475569' },
+  transfer: { color: '#ffffff', bg: '#334155' },
 };
 
 export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: boolean }) {
@@ -123,7 +123,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
             <div
               className="max-w-full inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-2xl border text-[11px] leading-snug"
               style={{
-                background: 'var(--mw-chat-bg)',
+                background: 'var(--mw-chat-chip-bg)',
                 borderColor: parsed.valid ? 'var(--mw-chat-border)' : 'var(--mw-chat-warn)',
                 boxShadow: 'var(--mw-chat-shadow)',
               }}
@@ -151,11 +151,11 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
 
               <span className="text-[var(--mw-chat-placeholder)]">•</span>
               {isTransferLike ? (
-                <span className="text-[var(--mw-chat-text)] opacity-85 font-medium">
+                <span className="text-[var(--mw-chat-text)] opacity-90 font-medium">
                   {walletName(parsed.walletId)} ➔ {walletName(parsed.toWalletId)}
                 </span>
               ) : (
-                <span className="text-[var(--mw-chat-text)] opacity-85 font-medium">
+                <span className="text-[var(--mw-chat-text)] opacity-90 font-medium">
                   {walletName(parsed.walletId)}
                 </span>
               )}
@@ -206,7 +206,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
         {/* FLOATING PILL CHAT BAR */}
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full border-[1.5px] border-[var(--mw-chat-border)] transition focus-within:border-[var(--mw-primary)] focus-within:ring-2 focus-within:ring-[var(--mw-primary)]/30"
+          className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full border-[1.5px] border-[var(--mw-chat-border)] transition focus-within:border-white/85 focus-within:ring-2 focus-within:ring-emerald-300/40"
           style={{
             background: 'var(--mw-chat-bg)',
             boxShadow: 'var(--mw-chat-shadow)',
@@ -226,7 +226,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
             onChange={(e) => setText(e.target.value)}
             placeholder={PLACEHOLDERS[placeholderIdx]}
             aria-label="Catat transaksi cepat dengan ketikan natural"
-            className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[var(--mw-chat-text)] placeholder:text-[var(--mw-chat-placeholder)] focus:outline-none py-1"
+            className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[var(--mw-chat-text)] placeholder:text-[var(--mw-chat-placeholder)] focus:outline-none py-1 caret-white"
           />
           {text && (
             <button
@@ -249,9 +249,9 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
             style={
               parsed?.valid
                 ? {
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                    color: '#ffffff',
-                    boxShadow: '0 4px 12px rgba(5, 150, 105, 0.4)',
+                    background: 'var(--mw-chat-btn-active-bg)',
+                    color: 'var(--mw-chat-btn-active-fg)',
+                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.22)',
                     cursor: 'pointer',
                   }
                 : {

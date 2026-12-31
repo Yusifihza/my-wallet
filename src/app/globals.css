@@ -34,18 +34,21 @@ html[data-theme="dark"] {
   --mw-backdrop: rgba(4, 9, 13, 0.72);
   --mw-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.18);
 
-  /* High-contrast Floating Quick-Input Chat Bar (light surface over dark UI) */
-  --mw-chat-bg: #eef6f4;
-  --mw-chat-border: rgba(16, 185, 129, 0.65);
-  --mw-chat-text: #0b1c1a;
-  --mw-chat-placeholder: #4b6865;
-  --mw-chat-icon: #059669;
-  --mw-chat-btn-idle-bg: #d4e8e3;
-  --mw-chat-btn-idle-fg: #0f766e;
-  --mw-chat-hover-bg: #dcebe7;
-  --mw-chat-warn: #b45309;
-  --mw-chat-saving: #0369a1;
-  --mw-chat-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(16, 185, 129, 0.22);
+  /* High-contrast Floating Quick-Input Chat Bar (emerald green with white text) */
+  --mw-chat-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+  --mw-chat-chip-bg: #065f46;
+  --mw-chat-border: rgba(110, 231, 183, 0.5);
+  --mw-chat-text: #ffffff;
+  --mw-chat-placeholder: rgba(255, 255, 255, 0.78);
+  --mw-chat-icon: #ffffff;
+  --mw-chat-btn-active-bg: #ffffff;
+  --mw-chat-btn-active-fg: #047857;
+  --mw-chat-btn-idle-bg: rgba(255, 255, 255, 0.2);
+  --mw-chat-btn-idle-fg: rgba(255, 255, 255, 0.75);
+  --mw-chat-hover-bg: rgba(255, 255, 255, 0.18);
+  --mw-chat-warn: #fde047;
+  --mw-chat-saving: #bae6fd;
+  --mw-chat-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(110, 231, 183, 0.22);
   color-scheme: dark;
 }
 
@@ -79,18 +82,21 @@ html[data-theme="light"] {
   --mw-backdrop: rgba(15, 28, 36, 0.45);
   --mw-card-shadow: 0 1px 2px rgba(15, 28, 36, 0.05), 0 6px 20px rgba(15, 28, 36, 0.05);
 
-  /* High-contrast Floating Quick-Input Chat Bar (deep dark teal-slate surface over light UI) */
-  --mw-chat-bg: #0e2228;
-  --mw-chat-border: rgba(16, 185, 129, 0.55);
-  --mw-chat-text: #f2faf8;
-  --mw-chat-placeholder: #8eb2ac;
-  --mw-chat-icon: #34d399;
-  --mw-chat-btn-idle-bg: #1b3840;
-  --mw-chat-btn-idle-fg: #6ee7b7;
-  --mw-chat-hover-bg: #1b3840;
-  --mw-chat-warn: #fbbf24;
-  --mw-chat-saving: #38bdf8;
-  --mw-chat-shadow: 0 12px 28px rgba(10, 24, 30, 0.28), 0 0 0 1px rgba(16, 185, 129, 0.22);
+  /* High-contrast Floating Quick-Input Chat Bar (emerald green with white text) */
+  --mw-chat-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+  --mw-chat-chip-bg: #065f46;
+  --mw-chat-border: rgba(167, 243, 208, 0.45);
+  --mw-chat-text: #ffffff;
+  --mw-chat-placeholder: rgba(255, 255, 255, 0.8);
+  --mw-chat-icon: #ffffff;
+  --mw-chat-btn-active-bg: #ffffff;
+  --mw-chat-btn-active-fg: #047857;
+  --mw-chat-btn-idle-bg: rgba(255, 255, 255, 0.22);
+  --mw-chat-btn-idle-fg: rgba(255, 255, 255, 0.8);
+  --mw-chat-hover-bg: rgba(255, 255, 255, 0.18);
+  --mw-chat-warn: #fde047;
+  --mw-chat-saving: #bae6fd;
+  --mw-chat-shadow: 0 10px 26px rgba(4, 120, 87, 0.35), 0 2px 8px rgba(15, 28, 36, 0.14);
   color-scheme: light;
 }
 
