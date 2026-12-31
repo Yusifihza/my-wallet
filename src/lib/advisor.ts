@@ -186,7 +186,7 @@ export function generateFinancialInsights(
         worst && worst.id !== best?.id && worst.marketValue < worst.investedAmount
           ? `, sementara ${worst.name} sedang merah (${formatIDR(worst.marketValue - worst.investedAmount)})`
           : ''
-      }. Porsi aset berisiko (Saham + Reksa Saham) saat ini ${riskyRatio}% — pastikan makin mendekati hari-H Wedding, porsi PU/Obligasi/SBN tetap dominan.`,
+      }. Porsi aset berisiko (Saham + Reksa Saham) saat ini ${riskyRatio}%; pastikan makin mendekati hari-H Wedding, porsi PU/Obligasi/SBN tetap dominan.`,
     });
   }
 
@@ -297,7 +297,7 @@ export function answerFinancialQuestion(
         : 0;
     return {
       topic: 'bibit',
-      answer: `📊 **Evaluasi Portofolio Bibit-mu:**\nTotal Nilai Pasar **${formatIDR(totalMkt)}** (Modal ${formatIDR(totalInv)}, **${gain >= 0 ? '+' : ''}${formatIDR(gain)} / ${gain >= 0 ? '+' : ''}${gainPct}%**).\n\n${lines.join('\n')}\n\n💡 **Saran:** Porsi instrumen stabil (PU + Obligasi + SBN) saat ini **${stablePct}%**. Untuk target jangka 1–2 tahun seperti Wedding, idealnya jaga aset stabil di kisaran **65%–75%** dan batasi Saham/Reksa Saham maksimal 25%–35% agar nilai dana tidak turun mendadak saat mendekati hari-H.`,
+      answer: `**Evaluasi Portofolio Bibit-mu:**\nTotal Nilai Pasar **${formatIDR(totalMkt)}** (Modal ${formatIDR(totalInv)}, **${gain >= 0 ? '+' : ''}${formatIDR(gain)} / ${gain >= 0 ? '+' : ''}${gainPct}%**).\n\n${lines.join('\n')}\n\n**Saran:** Porsi instrumen stabil (PU + Obligasi + SBN) saat ini **${stablePct}%**. Untuk target jangka 1–2 tahun seperti Wedding, idealnya jaga aset stabil di kisaran **65%–75%** dan batasi Saham/Reksa Saham maksimal 25%–35% agar nilai dana tidak turun mendadak saat mendekati hari-H.`,
     };
   }
 
@@ -324,11 +324,11 @@ export function answerFinancialQuestion(
     const halfReq = pr.requiredPerMonth ? Math.ceil(pr.requiredPerMonth / 2) : 0;
     return {
       topic: 'wedding',
-      answer: `💍 **Analisis Target ${wedding.name}:**\n• Terkumpul: **${formatIDR(pr.saved)}** dari **${formatIDR(wedding.targetAmount)}** (**${pr.pct}%**)\n• Porsimu: **${formatIDR(pr.mySaved)}**${pr.myMarketGain !== 0 ? ` (termasuk return Bibit ${pr.myMarketGain >= 0 ? '+' : ''}${formatIDR(pr.myMarketGain)})` : ''}\n• Porsi Pasangan: **${formatIDR(pr.partnerSaved)}**\n• Sisa target: **${formatIDR(pr.remaining)}**${
+      answer: `**Analisis Target ${wedding.name}:**\n• Terkumpul: **${formatIDR(pr.saved)}** dari **${formatIDR(wedding.targetAmount)}** (**${pr.pct}%**)\n• Porsimu: **${formatIDR(pr.mySaved)}**${pr.myMarketGain !== 0 ? ` (termasuk return Bibit ${pr.myMarketGain >= 0 ? '+' : ''}${formatIDR(pr.myMarketGain)})` : ''}\n• Porsi Pasangan: **${formatIDR(pr.partnerSaved)}**\n• Sisa target: **${formatIDR(pr.remaining)}**${
         pr.requiredPerMonth
           ? `\n• Kebutuhan bulanan: **${formatIDR(pr.requiredPerMonth)}/bln** gabungan (± **${formatIDR(halfReq)}/bln** per orang selama ${pr.monthsLeft} bulan).`
           : ''
-      }\n\n💡 Dengan sisa alokasi budgetmu saat ini (surplus bulan ini ${formatIDR(Math.max(0, curSum.netCashflow))}), target ini **${pr.requiredPerMonth && halfReq <= Math.max(curSum.savingNet, 1200000) ? 'sangat realistis & on-track' : 'perlu tambahan setoran rutin atau alokasi bonus'}**!`,
+      }\n\nCatatan: Dengan sisa alokasi budgetmu saat ini (surplus bulan ini ${formatIDR(Math.max(0, curSum.netCashflow))}), target ini **${pr.requiredPerMonth && halfReq <= Math.max(curSum.savingNet, 1200000) ? 'sangat realistis & on-track' : 'perlu tambahan setoran rutin atau alokasi bonus'}**.`,
     };
   }
 
@@ -340,7 +340,7 @@ export function answerFinancialQuestion(
     const perDay = Math.floor(remainingBudget / daysLeft);
     return {
       topic: 'batas_harian',
-      answer: `🛡️ **Batas Belanja Aman Sampai Akhir Bulan:**\n• Pengeluaran bulan ini: **${formatIDR(expBudgets.totalActual)}** dari total budget **${formatIDR(expBudgets.totalEffectiveBudget)}**\n• Sisa ruang budget: **${formatIDR(remainingBudget)}** untuk **${daysLeft} hari** tersisa\n• Rata-rata aman: **${formatIDR(perDay)} / hari**\n\n💡 Tip: Jika ingin menjaga saldo tetap lega tanpa mengganggu tabungan Wedding, usahakan belanja harian di bawah **${formatIDR(Math.floor(perDay * 0.85))}/hari**.`,
+      answer: `**Batas Belanja Aman Sampai Akhir Bulan:**\n• Pengeluaran bulan ini: **${formatIDR(expBudgets.totalActual)}** dari total budget **${formatIDR(expBudgets.totalEffectiveBudget)}**\n• Sisa ruang budget: **${formatIDR(remainingBudget)}** untuk **${daysLeft} hari** tersisa\n• Rata-rata aman: **${formatIDR(perDay)} / hari**\n\nTip: Jika ingin menjaga saldo tetap lega tanpa mengganggu tabungan Wedding, usahakan belanja harian di bawah **${formatIDR(Math.floor(perDay * 0.85))}/hari**.`,
     };
   }
 
@@ -367,7 +367,7 @@ export function answerFinancialQuestion(
     const saveIdea = Math.round(discretionary.actual * 0.15);
     return {
       topic: 'hemat',
-      answer: `✂️ **Top Pengeluaran Bulan Ini:**\n${list}\n\n💡 **Peluang Hemat Cepat:** Jika kamu memangkas 15% di kategori **${discretionary.category.name}** (sekitar **${formatIDR(saveIdea)}/bln**), dalam setahun kamu bisa menambah **${formatIDR(saveIdea * 12)}** ekstra ke portofolio Bibit Wedding!`,
+      answer: `**Top Pengeluaran Bulan Ini:**\n${list}\n\n**Peluang Hemat Cepat:** Jika kamu memangkas 15% di kategori **${discretionary.category.name}** (sekitar **${formatIDR(saveIdea)}/bln**), dalam setahun kamu bisa menambah **${formatIDR(saveIdea * 12)}** ekstra ke portofolio Bibit Wedding.`,
     };
   }
 
@@ -384,12 +384,12 @@ export function answerFinancialQuestion(
 
   const memNote =
     dataset.aiMemory.patterns.length > 0
-      ? `\n\n🧠 *Catatan AI Memory:* ${dataset.aiMemory.patterns[0]}.`
+      ? `\n\n*Catatan AI Memory:* ${dataset.aiMemory.patterns[0]}.`
       : '';
 
   return {
     topic: 'ringkasan',
-    answer: `📈 **Ringkasan Analisis Keuanganmu (${curRange.label}):**\n• Net Worth: **${formatIDR(nw.netWorth)}** (Liquid ${formatIDR(nw.liquid)} · Bibit ${formatIDR(nw.investment)})\n• Income: **${formatIDR(curSum.income)}** · Saving Net: **${formatIDR(curSum.savingNet)}** (Savings Rate **${curSum.savingsRate}%**)\n• ${momLine}${
+    answer: `**Ringkasan Analisis Keuanganmu (${curRange.label}):**\n• Net Worth: **${formatIDR(nw.netWorth)}** (Liquid ${formatIDR(nw.liquid)} · Bibit ${formatIDR(nw.investment)})\n• Income: **${formatIDR(curSum.income)}** · Saving Net: **${formatIDR(curSum.savingNet)}** (Savings Rate **${curSum.savingsRate}%**)\n• ${momLine}${
       topChanges ? `\n\n**Pergerakan Kategori Terbesar:**\n${topChanges}` : ''
     }${memNote}`,
   };

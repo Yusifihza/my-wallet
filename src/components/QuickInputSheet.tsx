@@ -498,8 +498,6 @@ function QuickInputSheetInner() {
 
   const currentTabStyle = TAB_CONFIG[tab];
 
-  // ==================== SUB-MODAL VIEWS ====================
-
   const renderSubModal = () => {
     if (!subModal) return null;
 
@@ -543,9 +541,10 @@ function QuickInputSheetInner() {
             <button
               type="button"
               onClick={() => setSubModal(null)}
-              className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+              aria-label="Tutup pemilih kategori"
+              className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -557,18 +556,19 @@ function QuickInputSheetInner() {
               value={catQuery}
               onChange={(e) => setCatQuery(e.target.value)}
               placeholder="Cari kategori, sub, atau alias (kopi, ojol, kos)..."
-              className="w-full pl-9 pr-8 py-2.5 rounded-xl text-sm bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)]"
+              className="w-full pl-9 pr-10 py-2.5 rounded-xl text-sm bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)]"
             />
             {catQuery && (
               <button
                 type="button"
+                aria-label="Bersihkan pencarian kategori"
                 onClick={() => {
                   setCatQuery('');
                   catSearchRef.current?.focus();
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--mw-text-dim)] hover:text-[var(--mw-text)] cursor-pointer"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-[var(--mw-text-dim)] hover:text-[var(--mw-text)]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -584,7 +584,7 @@ function QuickInputSheetInner() {
                   type="button"
                   onClick={() => switchTab('transfer')}
                   className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                  style={{ background: 'var(--mw-primary)' }}
+                  style={{ background: 'var(--mw-primary-fill)' }}
                 >
                   Pindah ke Mode Transfer
                 </button>
@@ -742,9 +742,10 @@ function QuickInputSheetInner() {
             <button
               type="button"
               onClick={() => setSubModal(null)}
-              className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+              aria-label="Tutup pemilih wallet"
+              className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -919,9 +920,10 @@ function QuickInputSheetInner() {
             <button
               type="button"
               onClick={() => setSubModal(null)}
-              className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+              aria-label="Tutup pemilih tanggal"
+              className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -953,30 +955,32 @@ function QuickInputSheetInner() {
             <div className="flex items-center justify-between mb-3">
               <button
                 type="button"
+                aria-label="Bulan sebelumnya"
                 onClick={() => {
                   if (calMonth === 0) {
                     setCalMonth(11);
                     setCalYear((y) => y - 1);
                   } else setCalMonth((m) => m - 1);
                 }}
-                className="w-8 h-8 rounded-lg bg-[var(--mw-surface-3)] flex items-center justify-center text-[var(--mw-text)] cursor-pointer"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-3)] flex items-center justify-center text-[var(--mw-text)]"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <div className="text-sm font-semibold text-[var(--mw-text)]">
                 {formatMonthYearID(calYear, calMonth)}
               </div>
               <button
                 type="button"
+                aria-label="Bulan berikutnya"
                 onClick={() => {
                   if (calMonth === 11) {
                     setCalMonth(0);
                     setCalYear((y) => y + 1);
                   } else setCalMonth((m) => m + 1);
                 }}
-                className="w-8 h-8 rounded-lg bg-[var(--mw-surface-3)] flex items-center justify-center text-[var(--mw-text)] cursor-pointer"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-3)] flex items-center justify-center text-[var(--mw-text)]"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -1043,7 +1047,7 @@ function QuickInputSheetInner() {
               type="button"
               onClick={() => setSubModal(null)}
               className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-              style={{ background: 'var(--mw-primary)' }}
+              style={{ background: 'var(--mw-primary-fill)' }}
             >
               Selesai
             </button>
@@ -1107,9 +1111,10 @@ function QuickInputSheetInner() {
             <button
               type="button"
               onClick={() => setSubModal(null)}
-              className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+              aria-label="Tutup pemilih target tabungan"
+              className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <button
@@ -1183,8 +1188,6 @@ function QuickInputSheetInner() {
     return null;
   };
 
-  // ==================== SHARED FORM FIELDS ====================
-
   const renderFormFields = () => (
     <div className="space-y-2">
       {tab === 'saving' && (
@@ -1237,9 +1240,9 @@ function QuickInputSheetInner() {
               type="button"
               onClick={swapWallets}
               aria-label="Tukar wallet asal dan tujuan"
-              className="w-9 h-9 rounded-full bg-[var(--mw-surface-3)] border border-[var(--mw-border)] flex items-center justify-center text-[var(--mw-text)] shrink-0 cursor-pointer hover:border-[var(--mw-primary)] transition"
+              className="w-11 h-11 rounded-full bg-[var(--mw-surface-3)] border border-[var(--mw-border)] flex items-center justify-center text-[var(--mw-text)] shrink-0 hover:border-[var(--mw-primary)] transition"
             >
-              <ArrowLeftRight className="w-4 h-4" />
+              <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <button
@@ -1523,8 +1526,6 @@ function QuickInputSheetInner() {
     </div>
   );
 
-  // ==================== RENDER SHELL (Mobile Sheet vs Desktop Side Panel) ====================
-
   return (
     <div
       className={`fixed inset-0 z-50 flex ${
@@ -1536,9 +1537,10 @@ function QuickInputSheetInner() {
       }`}
       style={{ background: 'var(--mw-backdrop)' }}
     >
-      {/* Backdrop click closes */}
-      <div
-        className={forceMobile ? 'fixed inset-0' : 'flex-1'}
+      <button
+        type="button"
+        aria-label="Tutup panel tambah transaksi"
+        className={`${forceMobile ? 'fixed inset-0' : 'flex-1'} bg-transparent border-0`}
         onClick={closeQuickInput}
       />
 
@@ -1580,9 +1582,9 @@ function QuickInputSheetInner() {
             onClick={closeQuickInput}
             aria-label="Tutup panel tambah transaksi"
             title="Tutup"
-            className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center shrink-0 cursor-pointer transition"
+            className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center shrink-0 transition"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -1614,19 +1616,19 @@ function QuickInputSheetInner() {
             <button
               type="button"
               onClick={openReceiptScanner}
-              className="w-full px-3.5 py-2 rounded-2xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] flex items-center justify-between gap-2 text-xs cursor-pointer transition"
+              className="w-full px-3.5 py-2 rounded-2xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] flex items-center justify-between gap-2 text-xs transition"
             >
               <span className="inline-flex items-center gap-2 font-semibold text-[var(--mw-text)]">
-                <Camera className="w-4 h-4 text-[var(--mw-primary)] shrink-0" />
-                <span>Punya foto struk? Scan Otomatis pakai AI</span>
+                <Camera className="w-4 h-4 text-[var(--mw-primary)] shrink-0" aria-hidden="true" />
+                <span>Punya foto struk? Scan otomatis dari galeri</span>
               </span>
-              <span className="text-[11px] font-semibold text-[var(--mw-primary)] shrink-0">
-                Scan →
+              <span className="text-[11px] font-bold text-[var(--mw-primary)] shrink-0">
+                Scan
               </span>
             </button>
           )}
 
-          {/* MOBILE AMOUNT DISPLAY (Custom Numpad Driven — No Confusing Text Hint) */}
+          {/* Mobile amount display driven by custom numpad */}
           <div
             className={`${
               forceMobile ? 'block' : forceDesktop ? 'hidden' : 'md:hidden'
@@ -1655,7 +1657,7 @@ function QuickInputSheetInner() {
             </div>
           </div>
 
-          {/* DESKTOP AMOUNT INPUT (Keyboard Driven — Supports 25rb, 1,5jt, 45k+12k) */}
+          {/* Desktop amount input driven by keyboard (supports 25rb, 1,5jt, 45k+12k) */}
           <div
             className={`${
               forceMobile ? 'hidden' : forceDesktop ? 'block' : 'hidden md:block'
@@ -1805,8 +1807,7 @@ function QuickInputSheetInner() {
             type="button"
             disabled={parsedAmount.value <= 0}
             onClick={handleSave}
-            className="w-full py-3.5 rounded-2xl text-sm font-semibold text-white cursor-pointer transition disabled:opacity-40"
-            style={{ background: 'var(--mw-primary)' }}
+            className="w-full min-h-[48px] py-3.5 rounded-2xl text-sm font-extrabold mw-btn-accent disabled:opacity-40"
           >
             {isEdit ? 'Simpan Perubahan' : `Simpan ${currentTabStyle.label}`}
             {parsedAmount.value > 0 ? ` · ${formatIDR(parsedAmount.value)}` : ''}
@@ -1822,7 +1823,7 @@ function QuickInputSheetInner() {
           <button
             type="button"
             onClick={closeQuickInput}
-            className="px-4 py-3 rounded-xl text-sm font-medium bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] text-[var(--mw-text)] cursor-pointer"
+            className="px-4 min-h-[48px] rounded-xl text-sm font-bold bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] text-[var(--mw-text)]"
           >
             Batal
           </button>
@@ -1830,8 +1831,7 @@ function QuickInputSheetInner() {
             type="button"
             disabled={parsedAmount.value <= 0}
             onClick={handleSave}
-            className="flex-1 py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition disabled:opacity-40"
-            style={{ background: 'var(--mw-primary)' }}
+            className="flex-1 min-h-[48px] py-3 rounded-xl text-sm font-extrabold mw-btn-accent disabled:opacity-40"
           >
             {isEdit ? 'Simpan Perubahan' : `Simpan ${currentTabStyle.label}`}
             {parsedAmount.value > 0 ? ` · ${formatIDR(parsedAmount.value)}` : ''}

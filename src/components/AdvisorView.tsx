@@ -3,8 +3,8 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   Brain,
+  Compass,
   Send,
-  Sparkles,
   ThumbsDown,
   ThumbsUp,
   Trash2,
@@ -136,12 +136,12 @@ export function AdvisorView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-[var(--mw-text)] flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[var(--mw-primary)]" />
+          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[var(--mw-text)] flex items-center gap-2">
+            <Compass className="w-5 h-5 text-[var(--mw-primary)]" aria-hidden="true" />
             <span>AI Financial Advisor</span>
           </h1>
           <p className="text-xs text-[var(--mw-text-muted)]">
-            Saran interaktif berbasis transaksi 3 bulan, budget, portofolio Bibit multi-produk, &amp; AI Memory
+            Saran interaktif berbasis transaksi 3 bulan, budget, portofolio Bibit multi-produk, dan AI Memory
           </p>
         </div>
 
@@ -149,25 +149,24 @@ export function AdvisorView() {
           <button
             type="button"
             onClick={loadThreeMonthDummyData}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            className="px-4 min-h-[44px] rounded-xl text-xs font-bold mw-btn-primary"
           >
-            🧪 Muat Data Dummy 3 Bulan
+            Muat Data Dummy 3 Bulan
           </button>
         )}
       </div>
 
       {/* Health Score Banner */}
       <div className="mw-hero-gradient rounded-3xl p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="text-xs uppercase tracking-wider text-emerald-100/80">
+        <div className="space-y-1.5">
+          <span className="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold mw-ribbon-tag">
             Skor Kesehatan Keuangan
-          </div>
+          </span>
           <div className="flex items-baseline gap-2.5">
             <span className="text-4xl font-extrabold tab-num">
-              {report.score > 0 ? report.score : '—'}
+              {report.score > 0 ? report.score : '-'}
             </span>
-            <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-white/15">
+            <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-[#ffd23f] text-[#0f2b2a]">
               {report.scoreLabel}
             </span>
           </div>
@@ -207,12 +206,12 @@ export function AdvisorView() {
                     }}
                     className="px-2 py-1 rounded-lg border text-[11px] inline-flex items-center gap-1 cursor-pointer"
                     style={{
-                      background: vote === 'up' ? 'var(--mw-primary)' : 'var(--mw-surface)',
+                      background: vote === 'up' ? 'var(--mw-primary-fill)' : 'var(--mw-surface)',
                       color: vote === 'up' ? '#fff' : 'var(--mw-text-muted)',
-                      borderColor: 'var(--mw-border)',
+                      borderColor: vote === 'up' ? 'var(--mw-primary-fill)' : 'var(--mw-border)',
                     }}
                   >
-                    <ThumbsUp className="w-3 h-3" />
+                    <ThumbsUp className="w-3 h-3" aria-hidden="true" />
                     <span>Ya</span>
                   </button>
                   <button
@@ -223,12 +222,12 @@ export function AdvisorView() {
                     }}
                     className="px-2 py-1 rounded-lg border text-[11px] inline-flex items-center gap-1 cursor-pointer"
                     style={{
-                      background: vote === 'down' ? 'var(--mw-expense)' : 'var(--mw-surface)',
-                      color: vote === 'down' ? '#fff' : 'var(--mw-text-muted)',
-                      borderColor: 'var(--mw-border)',
+                      background: vote === 'down' ? 'var(--mw-expense-soft)' : 'var(--mw-surface)',
+                      color: vote === 'down' ? 'var(--mw-expense)' : 'var(--mw-text-muted)',
+                      borderColor: vote === 'down' ? 'var(--mw-expense)' : 'var(--mw-border)',
                     }}
                   >
-                    <ThumbsDown className="w-3 h-3" />
+                    <ThumbsDown className="w-3 h-3" aria-hidden="true" />
                     <span>Kurang</span>
                   </button>
                 </div>
@@ -276,7 +275,7 @@ export function AdvisorView() {
                   className="max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line space-y-2"
                   style={{
                     background:
-                      m.role === 'user' ? 'var(--mw-primary)' : 'var(--mw-surface-2)',
+                      m.role === 'user' ? 'var(--mw-primary-fill)' : 'var(--mw-surface-2)',
                     color: m.role === 'user' ? '#fff' : 'var(--mw-text)',
                   }}
                 >
@@ -286,30 +285,32 @@ export function AdvisorView() {
                       <button
                         type="button"
                         onClick={() => handleVoteMessage(m.id, m.topic || 'chat', 'up')}
-                        className="p-1 rounded hover:bg-[var(--mw-surface)] cursor-pointer"
+                        className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--mw-surface)] cursor-pointer"
                         style={{
                           color:
                             m.feedback === 'up'
                               ? 'var(--mw-primary)'
                               : 'var(--mw-text-dim)',
                         }}
+                        aria-label="Tandai jawaban membantu"
                         title="Jawaban membantu"
                       >
-                        <ThumbsUp className="w-3 h-3" />
+                        <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleVoteMessage(m.id, m.topic || 'chat', 'down')}
-                        className="p-1 rounded hover:bg-[var(--mw-surface)] cursor-pointer"
+                        className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--mw-surface)] cursor-pointer"
                         style={{
                           color:
                             m.feedback === 'down'
                               ? 'var(--mw-expense)'
                               : 'var(--mw-text-dim)',
                         }}
+                        aria-label="Tandai jawaban kurang relevan"
                         title="Kurang relevan"
                       >
-                        <ThumbsDown className="w-3 h-3" />
+                        <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -341,10 +342,9 @@ export function AdvisorView() {
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              style={{ background: 'var(--mw-primary)' }}
+              className="px-4 min-h-[44px] rounded-xl text-xs font-bold mw-btn-primary inline-flex items-center gap-1.5 disabled:opacity-50"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Kirim</span>
             </button>
           </form>
@@ -355,27 +355,27 @@ export function AdvisorView() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Brain className="w-4 h-4 text-[var(--mw-primary)]" />
+                <Brain className="w-4 h-4 text-[var(--mw-primary)]" aria-hidden="true" />
                 <h2 className="text-sm font-bold text-[var(--mw-text)]">AI Memory</h2>
               </div>
               {dataset.aiMemory.patterns.length > 0 && (
                 <button
                   type="button"
                   onClick={clearAIMemory}
-                  className="text-xs text-[var(--mw-text-dim)] hover:text-red-400 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-[var(--mw-text-dim)] hover:text-[var(--mw-expense)] inline-flex items-center gap-1"
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
                   <span>Reset</span>
                 </button>
               )}
             </div>
             <p className="text-xs text-[var(--mw-text-muted)]">
-              Pola kebiasaan &amp; preferensi saran yang dipelajari dari transaksi dan feedback 👍/👎 kamu.
+              Pola kebiasaan dan preferensi saran yang dipelajari dari transaksi serta penilaian suka/tidak suka kamu.
             </p>
 
             {dataset.aiMemory.patterns.length === 0 ? (
               <div className="p-3 rounded-2xl bg-[var(--mw-surface-2)] text-xs text-[var(--mw-text-dim)]">
-                Belum ada catatan AI Memory. Klik 👍/👎 pada kartu saran atau jawaban chat untuk melatih preferensimu.
+                Belum ada catatan AI Memory. Klik tombol suka atau tidak suka pada kartu saran atau jawaban chat untuk melatih preferensimu.
               </div>
             ) : (
               <ul className="space-y-2 text-xs">

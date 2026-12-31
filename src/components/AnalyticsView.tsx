@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Calendar, Flame, TrendingDown, TrendingUp } from 'lucide-react';
+import { Calendar, CalendarDays, TrendingDown, TrendingUp } from 'lucide-react';
 import {
   CartesianGrid,
   Legend,
@@ -107,18 +107,17 @@ export function AnalyticsView() {
           <button
             type="button"
             onClick={loadThreeMonthDummyData}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            className="px-4 min-h-[44px] rounded-xl text-xs font-bold mw-btn-primary"
           >
-            🧪 Muat Data Dummy 3 Bulan
+            Muat Data Dummy 3 Bulan
           </button>
         )}
       </div>
 
       {/* MoM Comparison Cards */}
       <section className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--mw-text-muted)]">
+        <div className="flex items-center justify-between pb-2 mw-divider-dashed">
+          <h2 className="text-sm font-extrabold text-[var(--mw-text)]">
             Perbandingan MoM · {mom.currentLabel} vs {mom.previousLabel}
           </h2>
         </div>
@@ -297,7 +296,7 @@ export function AnalyticsView() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-[var(--mw-expense)]" />
+              <CalendarDays className="w-4 h-4 text-[var(--mw-expense)]" aria-hidden="true" />
               <h2 className="text-sm font-bold text-[var(--mw-text)]">
                 Heatmap Pengeluaran Harian (12 Minggu Terakhir)
               </h2>
@@ -362,7 +361,7 @@ export function AnalyticsView() {
             </div>
             {selectedDayInfo.txs.length === 0 ? (
               <div className="text-[var(--mw-text-muted)]">
-                Tidak ada pengeluaran di tanggal ini — hari hemat!
+                Tidak ada pengeluaran di tanggal ini, hari hemat!
               </div>
             ) : (
               <div className="divide-y divide-[var(--mw-border)]">

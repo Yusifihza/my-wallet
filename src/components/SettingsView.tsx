@@ -220,18 +220,17 @@ export function SettingsView() {
           <button
             type="button"
             onClick={loadThreeMonthDummyData}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            className="px-4 min-h-[44px] rounded-xl text-xs font-bold mw-btn-primary inline-flex items-center gap-1.5"
           >
-            <FlaskConical className="w-3.5 h-3.5" />
+            <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Muat Data Dummy 3 Bulan</span>
           </button>
           <button
             type="button"
             onClick={removeDummyData}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 min-h-[44px] rounded-xl text-xs font-bold bg-[var(--mw-expense-soft)] text-[var(--mw-expense)] border border-[var(--mw-border)] inline-flex items-center gap-1.5 transition"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Hapus Data Dummy (Mulai dari 0)</span>
           </button>
         </div>
@@ -239,10 +238,12 @@ export function SettingsView() {
 
       {/* Profile & Theme & View Mode */}
       <section className="mw-card rounded-2xl p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-[var(--mw-text)]">Profil &amp; Tampilan</h2>
+        <h2 className="text-sm font-extrabold text-[var(--mw-text)] pb-2 mw-divider-dashed">
+          Profil &amp; Tampilan
+        </h2>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <label htmlFor="set-name" className="text-[var(--mw-text-muted)]">
+          <label htmlFor="set-name" className="font-semibold text-[var(--mw-text-muted)]">
             Nama panggilan
           </label>
           <div className="flex items-center gap-2">
@@ -251,13 +252,12 @@ export function SettingsView() {
               type="text"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              className="px-3 py-2 rounded-xl text-xs bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)]"
+              className="px-3 min-h-[44px] rounded-xl text-xs bg-[var(--mw-cream)] border-[1.5px] border-[var(--mw-border)] text-[var(--mw-text)]"
             />
             <button
               type="button"
               onClick={() => nameInput.trim() && setDisplayName(nameInput.trim())}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
-              style={{ background: 'var(--mw-primary)' }}
+              className="px-4 min-h-[44px] rounded-xl text-xs font-bold mw-btn-primary"
             >
               Simpan
             </button>
@@ -266,7 +266,7 @@ export function SettingsView() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--mw-border)] text-xs">
           <div>
-            <div className="font-medium text-[var(--mw-text)]">Mode Tampilan (Desktop / Mobile)</div>
+            <div className="font-bold text-[var(--mw-text)]">Mode Tampilan (Desktop / Mobile)</div>
             <div className="text-[var(--mw-text-muted)]">
               Paksa tampilan Mobile (menu bawah) atau Desktop (sidebar lebar), atau ikuti ukuran layar
             </div>
@@ -280,13 +280,14 @@ export function SettingsView() {
                   key={opt.value}
                   type="button"
                   onClick={() => setViewMode(opt.value)}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 font-medium cursor-pointer transition"
+                  aria-pressed={active}
+                  className="px-3 min-h-[40px] rounded-lg inline-flex items-center gap-1.5 font-bold transition"
                   style={{
                     background: active ? 'var(--mw-primary-soft)' : 'transparent',
                     color: active ? 'var(--mw-primary)' : 'var(--mw-text-muted)',
                   }}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{opt.label}</span>
                 </button>
               );
@@ -294,35 +295,39 @@ export function SettingsView() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--mw-border)] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--mw-border)] text-xs">
           <div>
-            <div className="font-medium text-[var(--mw-text)]">Tema Aplikasi</div>
-            <div className="text-[var(--mw-text-muted)]">Default Dark dengan aksen Emerald/Teal</div>
+            <div className="font-bold text-[var(--mw-text)]">Tema Aplikasi</div>
+            <div className="text-[var(--mw-text-muted)]">
+              Default Light bernuansa Teal dan Cream, tersedia Dark Mode
+            </div>
           </div>
           <div className="inline-flex p-1 rounded-xl bg-[var(--mw-surface-2)] border border-[var(--mw-border)]">
             <button
               type="button"
+              onClick={() => setTheme('light')}
+              aria-pressed={dataset.profile.theme !== 'dark'}
+              className="px-3.5 min-h-[40px] rounded-lg inline-flex items-center gap-1.5 font-bold transition"
+              style={{
+                background: dataset.profile.theme !== 'dark' ? 'var(--mw-primary-soft)' : 'transparent',
+                color: dataset.profile.theme !== 'dark' ? 'var(--mw-primary)' : 'var(--mw-text-muted)',
+              }}
+            >
+              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+              Light
+            </button>
+            <button
+              type="button"
               onClick={() => setTheme('dark')}
-              className="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 font-medium cursor-pointer"
+              aria-pressed={dataset.profile.theme === 'dark'}
+              className="px-3.5 min-h-[40px] rounded-lg inline-flex items-center gap-1.5 font-bold transition"
               style={{
                 background: dataset.profile.theme === 'dark' ? 'var(--mw-primary-soft)' : 'transparent',
                 color: dataset.profile.theme === 'dark' ? 'var(--mw-primary)' : 'var(--mw-text-muted)',
               }}
             >
-              <Moon className="w-3.5 h-3.5" />
+              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
               Dark
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme('light')}
-              className="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 font-medium cursor-pointer"
-              style={{
-                background: dataset.profile.theme === 'light' ? 'var(--mw-primary-soft)' : 'transparent',
-                color: dataset.profile.theme === 'light' ? 'var(--mw-primary)' : 'var(--mw-text-muted)',
-              }}
-            >
-              <Sun className="w-3.5 h-3.5" />
-              Light
             </button>
           </div>
         </div>
@@ -467,7 +472,7 @@ export function SettingsView() {
               type="submit"
               disabled={pwBusy || !newPassword || !confirmPassword}
               className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-              style={{ background: 'var(--mw-primary)' }}
+              style={{ background: 'var(--mw-primary-fill)' }}
             >
               <KeyRound className="w-3.5 h-3.5" />
               <span>{pwBusy ? 'Menyimpan...' : 'Simpan Password'}</span>
@@ -519,7 +524,7 @@ export function SettingsView() {
             disabled={syncingSheets}
             onClick={handleSheetsSyncNow}
             className="px-4 py-2 rounded-xl font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-            style={{ background: 'var(--mw-primary)' }}
+            style={{ background: 'var(--mw-primary-fill)' }}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingSheets ? 'animate-spin' : ''}`} />
             <span>{syncingSheets ? 'Menyinkronkan...' : 'Sync Sekarang'}</span>
@@ -637,7 +642,11 @@ export function SettingsView() {
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 font-medium cursor-pointer"
+                className="px-3.5 py-2 rounded-xl font-semibold transition"
+                style={{
+                  background: 'var(--mw-expense-soft)',
+                  color: 'var(--mw-expense)',
+                }}
               >
                 Reset Data Lokal
               </button>

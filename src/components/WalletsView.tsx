@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Target,
   Trash2,
   TrendingUp,
   X,
@@ -31,6 +32,7 @@ import {
   formatIDRCompact,
   parseAmountExpression,
 } from '@/lib/finance';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import {
   INVESTMENT_ASSET_COLORS,
   INVESTMENT_ASSET_LABELS,
@@ -83,6 +85,12 @@ export function WalletsView() {
   const [prodGoalId, setProdGoalId] = useState<string>('');
   const [prodInvested, setProdInvested] = useState('');
   const [prodMarket, setProdMarket] = useState('');
+
+  useEscapeKey(Boolean(showProductModal || showAddWallet || selectedWalletId), () => {
+    if (showProductModal) setShowProductModal(false);
+    else if (showAddWallet) setShowAddWallet(false);
+    else if (selectedWalletId) setSelectedWalletId(null);
+  });
   const [quickValProdId, setQuickValProdId] = useState<string | null>(null);
   const [quickValInput, setQuickValInput] = useState('');
 
@@ -277,7 +285,7 @@ export function WalletsView() {
             type="button"
             onClick={() => openQuickInput({ mode: 'create', type: 'transfer' })}
             className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            style={{ background: 'var(--mw-primary-fill)' }}
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
             <span>Transfer Antar Wallet</span>
@@ -355,7 +363,7 @@ export function WalletsView() {
                 type="button"
                 onClick={openCreateProduct}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Produk</span>
@@ -528,8 +536,9 @@ export function WalletsView() {
                           {INVESTMENT_ASSET_LABELS[p.assetClass]}
                         </span>
                         {goal && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--mw-primary-soft)] text-[var(--mw-primary)] font-medium">
-                            🎯 {goal.name}
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--mw-primary-soft)] text-[var(--mw-primary)] font-semibold inline-flex items-center gap-1">
+                            <Target className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <span>{goal.name}</span>
                           </span>
                         )}
                       </div>
@@ -539,18 +548,20 @@ export function WalletsView() {
                       <button
                         type="button"
                         onClick={() => openEditProduct(p)}
+                        aria-label={`Edit produk ${p.name}`}
                         title="Edit produk"
-                        className="p-1 rounded-lg bg-[var(--mw-surface)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-[var(--mw-surface)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteInvestmentProduct(p.id)}
+                        aria-label={`Hapus produk ${p.name}`}
                         title="Hapus produk"
-                        className="p-1 rounded-lg bg-[var(--mw-surface)] text-[var(--mw-text-dim)] hover:text-red-400 cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-[var(--mw-surface)] text-[var(--mw-text-dim)] hover:text-[var(--mw-expense)] flex items-center justify-center"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -613,7 +624,7 @@ export function WalletsView() {
                         type="button"
                         onClick={() => handleQuickMarketSave(p.id)}
                         className="px-2.5 py-1.5 rounded-lg text-white font-semibold cursor-pointer"
-                        style={{ background: 'var(--mw-primary)' }}
+                        style={{ background: 'var(--mw-primary-fill)' }}
                       >
                         Simpan
                       </button>
@@ -635,11 +646,11 @@ export function WalletsView() {
 
           return (
             <section key={grp} className="space-y-2.5">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--mw-text-muted)]">
+              <div className="flex items-center justify-between pb-2 mw-divider-dashed">
+                <h2 className="text-sm font-extrabold text-[var(--mw-text)]">
                   {WALLET_GROUP_LABELS[grp]}
                 </h2>
-                <span className="text-xs font-semibold tab-num text-[var(--mw-text-dim)]">
+                <span className="text-xs font-bold tab-num text-[var(--mw-text-dim)]">
                   Subtotal {formatIDR(subtotal, privacy)}
                 </span>
               </div>
@@ -723,7 +734,12 @@ export function WalletsView() {
           className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end"
           style={{ background: 'var(--mw-backdrop)' }}
         >
-          <div className="flex-1" onClick={() => setSelectedWalletId(null)} />
+          <button
+            type="button"
+            aria-label="Tutup detail dompet"
+            className="flex-1 bg-transparent border-0"
+            onClick={() => setSelectedWalletId(null)}
+          />
           <div className="w-full md:w-[460px] max-h-[90dvh] md:max-h-none md:h-full bg-[var(--mw-surface)] rounded-t-3xl md:rounded-none md:border-l border-t md:border-t-0 border-[var(--mw-border)] flex flex-col animate-sheet-up md:animate-panel-right overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--mw-border)]">
               <div className="flex items-center gap-2.5">
@@ -749,9 +765,10 @@ export function WalletsView() {
               <button
                 type="button"
                 onClick={() => setSelectedWalletId(null)}
-                className="p-2 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup detail dompet"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -772,7 +789,7 @@ export function WalletsView() {
                     openQuickInput({ mode: 'create', type: 'transfer', walletId: id });
                   }}
                   className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-                  style={{ background: 'var(--mw-primary)' }}
+                  style={{ background: 'var(--mw-primary-fill)' }}
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                   <span>Transfer</span>
@@ -806,8 +823,8 @@ export function WalletsView() {
                       <Area
                         type="monotone"
                         dataKey="balance"
-                        stroke="#10b981"
-                        fill="rgba(16, 185, 129, 0.18)"
+                        stroke="#147a75"
+                        fill="rgba(20, 122, 117, 0.18)"
                         strokeWidth={2}
                       />
                     </AreaChart>
@@ -860,7 +877,7 @@ export function WalletsView() {
                       type="button"
                       onClick={handleUpdateValuation}
                       className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                      style={{ background: 'var(--mw-primary)' }}
+                      style={{ background: 'var(--mw-primary-fill)' }}
                     >
                       Update
                     </button>
@@ -888,7 +905,7 @@ export function WalletsView() {
                   <button
                     type="button"
                     onClick={handleReconcile}
-                    className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--mw-surface-3)] hover:bg-[var(--mw-primary)] hover:text-white text-[var(--mw-text)] cursor-pointer transition"
+                    className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--mw-surface-3)] hover:bg-[var(--mw-primary-fill)] hover:text-white text-[var(--mw-text)] transition"
                   >
                     Sesuaikan
                   </button>
@@ -974,9 +991,10 @@ export function WalletsView() {
               <button
                 type="button"
                 onClick={() => setShowAddWallet(false)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal tambah wallet"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -1031,7 +1049,7 @@ export function WalletsView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 Simpan Wallet
               </button>
@@ -1057,9 +1075,10 @@ export function WalletsView() {
               <button
                 type="button"
                 onClick={() => setShowProductModal(false)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal produk Bibit"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -1150,7 +1169,7 @@ export function WalletsView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 {editingProduct ? 'Simpan Perubahan' : 'Simpan Produk'}
               </button>

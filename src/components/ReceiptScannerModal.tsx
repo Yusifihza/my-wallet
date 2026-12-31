@@ -11,7 +11,7 @@ import {
   Plus,
   ReceiptText,
   RotateCcw,
-  Sparkles,
+  ScanLine,
   Trash2,
   X,
   ZoomIn,
@@ -384,7 +384,12 @@ function ReceiptScannerContent({
       className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-4"
       style={{ background: 'var(--mw-backdrop)' }}
     >
-      <div className="absolute inset-0" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Tutup pemindai struk"
+        className="absolute inset-0 w-full h-full bg-transparent border-0"
+        onClick={onClose}
+      />
 
       <div className="relative w-full md:max-w-xl max-h-[94dvh] bg-[var(--mw-surface)] rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--mw-border)] flex flex-col overflow-hidden animate-sheet-up shadow-2xl">
         {/* Mobile grab handle */}
@@ -418,9 +423,9 @@ function ReceiptScannerContent({
             type="button"
             onClick={onClose}
             aria-label="Tutup scan struk"
-            className="p-2 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -482,7 +487,7 @@ function ReceiptScannerContent({
                 }}
               >
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--mw-primary-soft)] text-[var(--mw-primary)] flex items-center justify-center">
-                  <Sparkles className="w-7 h-7" />
+                  <ScanLine className="w-7 h-7" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
                   <div className="text-sm font-bold text-[var(--mw-text)]">
@@ -497,18 +502,17 @@ function ReceiptScannerContent({
                   <button
                     type="button"
                     onClick={() => cameraInputRef.current?.click()}
-                    className="py-3 px-4 rounded-2xl text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer transition shadow-sm"
-                    style={{ background: 'var(--mw-primary)' }}
+                    className="min-h-[46px] py-3 px-4 rounded-xl text-xs font-bold mw-btn-primary flex items-center justify-center gap-2"
                   >
-                    <Camera className="w-4 h-4" />
+                    <Camera className="w-4 h-4" aria-hidden="true" />
                     <span>Foto Struk (Kamera)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => galleryInputRef.current?.click()}
-                    className="py-3 px-4 rounded-2xl text-xs font-semibold bg-[var(--mw-surface)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] text-[var(--mw-text)] flex items-center justify-center gap-2 cursor-pointer transition"
+                    className="min-h-[46px] py-3 px-4 rounded-xl text-xs font-bold bg-[var(--mw-cream)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] text-[var(--mw-text)] flex items-center justify-center gap-2 transition"
                   >
-                    <ImagePlus className="w-4 h-4 text-[var(--mw-primary)]" />
+                    <ImagePlus className="w-4 h-4 text-[var(--mw-primary)]" aria-hidden="true" />
                     <span>Galeri / Screenshot</span>
                   </button>
                 </div>
@@ -538,42 +542,50 @@ function ReceiptScannerContent({
           {step === 'scanning' && (
             <div className="py-8 text-center space-y-4">
               {previewUrl && (
-                <div className="relative w-40 h-52 mx-auto rounded-2xl overflow-hidden border border-[var(--mw-border)] shadow-md">
+                <div className="relative w-40 h-52 mx-auto rounded-2xl overflow-hidden border border-[var(--mw-border)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
                     alt="Preview struk"
+                    width={160}
+                    height={208}
                     className="w-full h-full object-cover opacity-80"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/20 via-transparent to-emerald-500/25 animate-pulse" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-teal-700/15 via-transparent to-teal-700/20" />
                 </div>
               )}
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--mw-primary-soft)] text-[var(--mw-primary)] text-xs font-semibold">
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 <span>AI Gemini sedang membaca struk...</span>
               </div>
               <p className="text-xs text-[var(--mw-text-muted)]">
-                Mengekstrak nama toko, daftar belanja, pajak/diskon &amp; mencocokkan kategorimu (± 2–5 detik).
+                Mengekstrak nama toko, daftar belanja, pajak/diskon, dan mencocokkan kategorimu (2-5 detik).
               </p>
             </div>
           )}
 
           {step === 'review' && (
             <div className="space-y-4 text-xs">
-              {/* Top Strip: Receipt Thumbnail + Rescan */}
               <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[var(--mw-surface-2)] border border-[var(--mw-border)]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {previewUrl && (
                     <button
                       type="button"
                       onClick={() => setShowZoom(true)}
-                      className="relative w-11 h-11 rounded-xl overflow-hidden border border-[var(--mw-border)] shrink-0 group cursor-pointer"
+                      aria-label="Perbesar foto struk"
+                      className="relative w-11 h-11 rounded-xl overflow-hidden border border-[var(--mw-border)] shrink-0 group"
                       title="Perbesar foto struk"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={previewUrl} alt="Struk" className="w-full h-full object-cover" />
+                      <img
+                        src={previewUrl}
+                        alt="Struk"
+                        width={44}
+                        height={44}
+                        className="w-full h-full object-cover"
+                      />
                       <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                        <ZoomIn className="w-3.5 h-3.5 text-white" />
+                        <ZoomIn className="w-3.5 h-3.5 text-white" aria-hidden="true" />
                       </span>
                     </button>
                   )}
@@ -930,10 +942,9 @@ function ReceiptScannerContent({
                 type="button"
                 disabled={totals.grandTotal <= 0 || !walletId}
                 onClick={handleSave}
-                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 transition"
-                style={{ background: 'var(--mw-primary)' }}
+                className="flex-1 min-h-[46px] py-2.5 px-4 rounded-xl text-xs font-extrabold mw-btn-accent inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
               >
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4" aria-hidden="true" />
                 <span>
                   Simpan {txCountToCreate} Transaksi · {formatIDR(totals.grandTotal, privacy)}
                 </span>
@@ -946,23 +957,32 @@ function ReceiptScannerContent({
       {/* Receipt Image Zoom Lightbox */}
       {showZoom && previewUrl && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau foto struk diperbesar"
           className="fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4"
-          onClick={() => setShowZoom(false)}
         >
           <button
             type="button"
+            aria-label="Tutup pratinjau struk"
             onClick={() => setShowZoom(false)}
-            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 text-white cursor-pointer"
+            className="fixed inset-0 bg-transparent border-0"
+          />
+          <button
+            type="button"
+            onClick={() => setShowZoom(false)}
+            className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center"
             aria-label="Tutup pratinjau"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
             alt="Foto struk diperbesar"
-            className="max-w-full max-h-[88dvh] rounded-2xl object-contain shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            width={800}
+            height={1100}
+            className="relative z-10 max-w-full max-h-[88dvh] w-auto h-auto rounded-2xl object-contain"
           />
         </div>
       )}

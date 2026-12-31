@@ -1,108 +1,133 @@
 @import "tailwindcss";
 
-/* My Wallet Design System — Default Dark + Emerald/Teal Accent, Clean Light Mode */
+/* My Wallet Tactile Design System: Light Default (Teal, Cream, Gold, Coral) + Ocean-Teal Dark Mode */
 :root,
-html[data-theme="dark"] {
-  --mw-bg: #0a1015;
-  --mw-surface: #111920;
-  --mw-surface-2: #17222c;
-  --mw-surface-3: #1f2d3a;
-  --mw-border: #243442;
-  --mw-border-subtle: rgba(148, 163, 184, 0.12);
-  --mw-text: #eef4f7;
-  --mw-text-muted: #8ca1b1;
-  --mw-text-dim: #627788;
-
-  /* Primary brand: Emerald / Teal */
-  --mw-primary: #10b981;
-  --mw-primary-hover: #059669;
-  --mw-primary-soft: rgba(16, 185, 129, 0.14);
-  --mw-teal: #14b8a6;
-
-  /* Transaction semantics (Blueprint §5: Income green, Expense coral, Saving sky, Transfer slate) */
-  --mw-income: #34d399;
-  --mw-income-soft: rgba(52, 211, 153, 0.14);
-  --mw-expense: #f87171;
-  --mw-expense-soft: rgba(248, 113, 113, 0.14);
-  --mw-saving: #38bdf8;
-  --mw-saving-soft: rgba(56, 189, 248, 0.14);
-  --mw-transfer: #94a3b8;
-  --mw-transfer-soft: rgba(148, 163, 184, 0.16);
-  --mw-warn: #fbbf24;
-  --mw-warn-soft: rgba(251, 191, 36, 0.14);
-
-  --mw-backdrop: rgba(4, 9, 13, 0.72);
-  --mw-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.18);
-
-  /* High-contrast Floating Quick-Input Chat Bar (emerald green with white text) */
-  --mw-chat-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
-  --mw-chat-chip-bg: #065f46;
-  --mw-chat-border: rgba(110, 231, 183, 0.5);
-  --mw-chat-text: #ffffff;
-  --mw-chat-placeholder: rgba(255, 255, 255, 0.78);
-  --mw-chat-icon: #ffffff;
-  --mw-chat-btn-active-bg: #ffffff;
-  --mw-chat-btn-active-fg: #047857;
-  --mw-chat-btn-idle-bg: rgba(255, 255, 255, 0.2);
-  --mw-chat-btn-idle-fg: rgba(255, 255, 255, 0.75);
-  --mw-chat-hover-bg: rgba(255, 255, 255, 0.18);
-  --mw-chat-warn: #fde047;
-  --mw-chat-saving: #bae6fd;
-  --mw-chat-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(110, 231, 183, 0.22);
-  color-scheme: dark;
-}
-
 html[data-theme="light"] {
-  --mw-bg: #f4f7f9;
+  --mw-bg: #eff8f7;
   --mw-surface: #ffffff;
-  --mw-surface-2: #f1f5f8;
-  --mw-surface-3: #e3ebf0;
-  --mw-border: #d8e2e9;
-  --mw-border-subtle: rgba(15, 28, 36, 0.08);
-  --mw-text: #0f1c24;
-  --mw-text-muted: #516675;
-  --mw-text-dim: #7b909e;
+  --mw-surface-2: #e4f3f1;
+  --mw-surface-3: #d4ebe8;
+  --mw-cream: #fff8e7;
+  --mw-border: #bddbd7;
+  --mw-border-strong: #87bab4;
+  --mw-border-subtle: rgba(15, 43, 42, 0.08);
+  --mw-text: #0f2b2a;
+  --mw-text-muted: #3d5b59;
+  --mw-text-dim: #4f6e6c;
 
-  --mw-primary: #059669;
-  --mw-primary-hover: #047857;
-  --mw-primary-soft: rgba(5, 150, 105, 0.11);
-  --mw-teal: #0d9488;
+  /* Brand structure: Deep Teal (WCAG AA >= 4.5:1 on white and cream) */
+  --mw-primary: #147a75;
+  --mw-primary-fill: #147a75;
+  --mw-primary-hover: #0f635f;
+  --mw-primary-ledge: #0c4f4c;
+  --mw-primary-soft: #e1f4f2;
+  --mw-teal: #2ba8a2;
 
-  --mw-income: #059669;
-  --mw-income-soft: rgba(5, 150, 105, 0.11);
-  --mw-expense: #dc2626;
-  --mw-expense-soft: rgba(220, 38, 38, 0.1);
-  --mw-saving: #0284c7;
-  --mw-saving-soft: rgba(2, 132, 199, 0.11);
-  --mw-transfer: #475569;
-  --mw-transfer-soft: rgba(71, 85, 105, 0.11);
-  --mw-warn: #d97706;
-  --mw-warn-soft: rgba(217, 119, 6, 0.12);
+  /* One deliberate focal accent: Warm Gold with deep teal-ink text (10.39:1) */
+  --mw-accent: #ffd23f;
+  --mw-accent-hover: #f5c31e;
+  --mw-accent-soft: #fff5cc;
+  --mw-accent-ink: #0f2b2a;
+  --mw-accent-ledge: #c89b00;
 
-  --mw-backdrop: rgba(15, 28, 36, 0.45);
-  --mw-card-shadow: 0 1px 2px rgba(15, 28, 36, 0.05), 0 6px 20px rgba(15, 28, 36, 0.05);
+  /* Transaction semantics (WCAG AA >= 4.5:1 on white) */
+  --mw-income: #167845;
+  --mw-income-soft: #dcf5e7;
+  --mw-expense: #b5351a;
+  --mw-expense-soft: #fef0ec;
+  --mw-saving: #186fa3;
+  --mw-saving-soft: #e0f1fb;
+  --mw-transfer: #425866;
+  --mw-transfer-soft: #e7eef2;
+  --mw-warn: #9a5b00;
+  --mw-warn-soft: #fef3c7;
 
-  /* High-contrast Floating Quick-Input Chat Bar (emerald green with white text) */
-  --mw-chat-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
-  --mw-chat-chip-bg: #065f46;
-  --mw-chat-border: rgba(167, 243, 208, 0.45);
+  --mw-backdrop: rgba(15, 43, 42, 0.48);
+  --mw-card-shadow: none;
+  --mw-elevated-shadow: 0 10px 26px rgba(15, 43, 42, 0.14);
+
+  /* Floating Quick-Input Chat Bar: Deep Teal surface + white text (>= 5.74:1) + Gold active Send */
+  --mw-chat-bg: linear-gradient(135deg, #13726d 0%, #0e5b57 100%);
+  --mw-chat-chip-bg: #0e5b57;
+  --mw-chat-border: #0a4643;
   --mw-chat-text: #ffffff;
-  --mw-chat-placeholder: rgba(255, 255, 255, 0.8);
-  --mw-chat-icon: #ffffff;
-  --mw-chat-btn-active-bg: #ffffff;
-  --mw-chat-btn-active-fg: #047857;
-  --mw-chat-btn-idle-bg: rgba(255, 255, 255, 0.22);
-  --mw-chat-btn-idle-fg: rgba(255, 255, 255, 0.8);
-  --mw-chat-hover-bg: rgba(255, 255, 255, 0.18);
-  --mw-chat-warn: #fde047;
+  --mw-chat-placeholder: rgba(255, 255, 255, 0.84);
+  --mw-chat-icon: #ffd23f;
+  --mw-chat-btn-active-bg: #ffd23f;
+  --mw-chat-btn-active-fg: #0f2b2a;
+  --mw-chat-btn-idle-bg: rgba(255, 255, 255, 0.18);
+  --mw-chat-btn-idle-fg: rgba(255, 255, 255, 0.78);
+  --mw-chat-hover-bg: rgba(255, 255, 255, 0.16);
+  --mw-chat-warn: #ffd23f;
   --mw-chat-saving: #bae6fd;
-  --mw-chat-shadow: 0 10px 26px rgba(4, 120, 87, 0.35), 0 2px 8px rgba(15, 28, 36, 0.14);
+  --mw-chat-shadow: 0 10px 26px rgba(15, 43, 42, 0.24);
   color-scheme: light;
 }
 
+html[data-theme="dark"] {
+  --mw-bg: #0b191b;
+  --mw-surface: #122427;
+  --mw-surface-2: #1a3135;
+  --mw-surface-3: #234045;
+  --mw-cream: #182c2e;
+  --mw-border: #2a484c;
+  --mw-border-strong: #3c656b;
+  --mw-border-subtle: rgba(239, 248, 247, 0.08);
+  --mw-text: #eff8f7;
+  --mw-text-muted: #a5c4c1;
+  --mw-text-dim: #89aba7;
+
+  /* Brand structure in Dark: luminous teal for text/icons (8.61:1), deep teal for white-text fills (5.16:1) */
+  --mw-primary: #4fd1c5;
+  --mw-primary-fill: #147a75;
+  --mw-primary-hover: #0f635f;
+  --mw-primary-ledge: #093d3b;
+  --mw-primary-soft: rgba(79, 209, 197, 0.15);
+  --mw-teal: #2ba8a2;
+
+  /* Deliberate Gold accent (10.39:1 with #0F2B2A ink) */
+  --mw-accent: #ffd23f;
+  --mw-accent-hover: #f5c31e;
+  --mw-accent-soft: rgba(255, 210, 63, 0.16);
+  --mw-accent-ink: #0f2b2a;
+  --mw-accent-ledge: #b88b00;
+
+  /* Transaction semantics (WCAG AA >= 6.9:1 on dark surface) */
+  --mw-income: #5ce19e;
+  --mw-income-soft: rgba(92, 225, 158, 0.14);
+  --mw-expense: #ff8a6a;
+  --mw-expense-soft: rgba(255, 138, 106, 0.15);
+  --mw-saving: #6bc2f2;
+  --mw-saving-soft: rgba(107, 194, 242, 0.15);
+  --mw-transfer: #b0c4ce;
+  --mw-transfer-soft: rgba(176, 196, 206, 0.16);
+  --mw-warn: #ffd23f;
+  --mw-warn-soft: rgba(255, 210, 63, 0.16);
+
+  --mw-backdrop: rgba(4, 12, 14, 0.76);
+  --mw-card-shadow: none;
+  --mw-elevated-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+
+  --mw-chat-bg: linear-gradient(135deg, #13726d 0%, #0e5b57 100%);
+  --mw-chat-chip-bg: #0c4d49;
+  --mw-chat-border: rgba(79, 209, 197, 0.5);
+  --mw-chat-text: #ffffff;
+  --mw-chat-placeholder: rgba(255, 255, 255, 0.84);
+  --mw-chat-icon: #ffd23f;
+  --mw-chat-btn-active-bg: #ffd23f;
+  --mw-chat-btn-active-fg: #0f2b2a;
+  --mw-chat-btn-idle-bg: rgba(255, 255, 255, 0.18);
+  --mw-chat-btn-idle-fg: rgba(255, 255, 255, 0.8);
+  --mw-chat-hover-bg: rgba(255, 255, 255, 0.16);
+  --mw-chat-warn: #ffd23f;
+  --mw-chat-saving: #bae6fd;
+  --mw-chat-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
+  color-scheme: dark;
+}
+
 @theme inline {
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 * {
@@ -116,27 +141,125 @@ body {
   color: var(--mw-text);
   font-family: var(--font-sans);
   min-height: 100%;
+  overflow-x: clip;
+}
+
+/* Base interaction affordances (R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Visible keyboard focus indicator across all controls (R-32) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--mw-primary) !important;
+  outline-offset: 2px;
+}
+
+/* FloatingChatBar input delegates focus ring to its capsule <form> via focus-within */
+input.mw-chat-input:focus-visible {
+  outline: none !important;
 }
 
 .tab-num {
   font-variant-numeric: tabular-nums;
 }
 
+/* Grounded tactile card surface (no uniform drop-shadow, R-12) */
 .mw-card {
   background: var(--mw-surface);
-  border: 1px solid var(--mw-border);
-  box-shadow: var(--mw-card-shadow);
+  border: 1.5px solid var(--mw-border);
 }
 
+.mw-elevated {
+  box-shadow: var(--mw-elevated-shadow);
+}
+
+/* Cream input surface motif */
+.mw-well {
+  background: var(--mw-cream);
+  border: 1.5px solid var(--mw-border);
+}
+
+/* Dashed retro-playful section header divider */
+.mw-divider-dashed {
+  border-bottom: 2px dashed var(--mw-border);
+}
+
+/* Tactile primary Teal button (WCAG AA 5.16:1 white on teal) */
+.mw-btn-primary {
+  background: var(--mw-primary-fill);
+  color: #ffffff;
+  border-bottom: 2px solid var(--mw-primary-ledge);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.mw-btn-primary:hover:not(:disabled) {
+  background: var(--mw-primary-hover);
+}
+
+.mw-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* One deliberate focal CTA: Tactile Gold button (WCAG AA 10.39:1 ink on gold) */
+.mw-btn-accent {
+  background: var(--mw-accent);
+  color: var(--mw-accent-ink);
+  border-bottom: 2.5px solid var(--mw-accent-ledge);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.mw-btn-accent:hover:not(:disabled) {
+  background: var(--mw-accent-hover);
+}
+
+.mw-btn-accent:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Focal hero card: deep ocean teal with tactile dark ledge */
 .mw-hero-gradient {
-  background: linear-gradient(135deg, #0b4f4a 0%, #065f46 55%, #047857 100%);
+  background: linear-gradient(140deg, #136b67 0%, #0e5451 100%);
+  border: 1.5px solid #0b413e;
 }
 
-html[data-theme="light"] .mw-hero-gradient {
-  background: linear-gradient(135deg, #0d6e67 0%, #057a55 55%, #059669 100%);
+html[data-theme="dark"] .mw-hero-gradient {
+  background: linear-gradient(140deg, #136b67 0%, #0d4d4a 100%);
+  border: 1.5px solid #2b7b76;
 }
 
-/* Custom sleek scrollbars */
+/* Retro folded-ribbon label tag inside Hero */
+.mw-ribbon-tag {
+  background: #fff8e7;
+  color: #0f2b2a;
+  border: 1.5px solid #0f2b2a;
+  box-shadow: 2px 2px 0 #ffd23f;
+}
+
+/* Sleek scrollbars */
 .mw-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -145,7 +268,7 @@ html[data-theme="light"] .mw-hero-gradient {
   background: transparent;
 }
 .mw-scroll::-webkit-scrollbar-thumb {
-  background: var(--mw-border);
+  background: var(--mw-border-strong);
   border-radius: 999px;
 }
 
@@ -156,7 +279,7 @@ html[data-theme="light"] .mw-hero-gradient {
 
 @keyframes slideUpSheet {
   from {
-    transform: translateY(24px);
+    transform: translateY(18px);
     opacity: 0.4;
   }
   to {
@@ -167,7 +290,7 @@ html[data-theme="light"] .mw-hero-gradient {
 
 @keyframes slideInRight {
   from {
-    transform: translateX(28px);
+    transform: translateX(22px);
     opacity: 0.4;
   }
   to {
@@ -177,31 +300,21 @@ html[data-theme="light"] .mw-hero-gradient {
 }
 
 .animate-sheet-up {
-  animation: slideUpSheet 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUpSheet 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-panel-right {
-  animation: slideInRight 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideInRight 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Forced Mobile View (when selected manually on desktop/tablet screens) */
-html[data-view-mode="mobile"] main .lg\:grid-cols-12,
-html[data-view-mode="mobile"] main .lg\:grid-cols-4,
-html[data-view-mode="mobile"] main .lg\:grid-cols-3,
-html[data-view-mode="mobile"] main .lg\:grid-cols-2,
-html[data-view-mode="mobile"] main .md\:grid-cols-3,
-html[data-view-mode="mobile"] main .md\:grid-cols-2,
-html[data-view-mode="mobile"] main .sm\:grid-cols-4,
-html[data-view-mode="mobile"] main .sm\:grid-cols-3 {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-
-html[data-view-mode="mobile"] main [class*="lg:col-span-"],
-html[data-view-mode="mobile"] main [class*="md:col-span-"] {
-  grid-column: span 1 / span 1 !important;
-}
-
-/* Forced Desktop View fallback (ensures desktop layout even on browsers/PWAs that lock viewport meta) */
-html[data-view-mode="desktop"] body {
-  min-width: 1080px;
+/* Respect user motion preferences (R-39) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

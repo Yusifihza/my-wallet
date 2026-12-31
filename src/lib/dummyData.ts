@@ -220,7 +220,7 @@ export function applyThreeMonthDummyData(
       belanja: 480000,
       hiburan: 145000,
       weddingProd: prodOblId,
-      weddingNote: 'Setoran Wedding — Obligasi Bibit',
+      weddingNote: 'Setoran Wedding: Obligasi Bibit',
     },
     {
       offset: 1,
@@ -229,7 +229,7 @@ export function applyThreeMonthDummyData(
       belanja: 560000,
       hiburan: 240000,
       weddingProd: prodRsId,
-      weddingNote: 'Setoran Wedding — Reksa Saham Bibit',
+      weddingNote: 'Setoran Wedding: Reksa Saham Bibit',
     },
     {
       offset: 0,
@@ -238,7 +238,7 @@ export function applyThreeMonthDummyData(
       belanja: 440000,
       hiburan: 110000,
       weddingProd: prodPuId,
-      weddingNote: 'Setoran Wedding — Pasar Uang Bibit',
+      weddingNote: 'Setoran Wedding: Pasar Uang Bibit',
     },
   ];
 

@@ -28,6 +28,7 @@ import {
   generateInviteCode,
   parseAmountExpression,
 } from '@/lib/finance';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import { todayISO } from '@/lib/seed';
 import type { Goal } from '@/types/finance';
 
@@ -96,6 +97,17 @@ export function GoalsView() {
   const [joinCode, setJoinCode] = useState('');
   const [joinLoading, setJoinLoading] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
+
+  useEscapeKey(
+    Boolean(joinOpen || inviteGoal || contribGoal || allocGoal || modalOpen),
+    () => {
+      if (joinOpen) setJoinOpen(false);
+      else if (inviteGoal) setInviteGoal(null);
+      else if (contribGoal) setContribGoal(null);
+      else if (allocGoal) setAllocGoal(null);
+      else if (modalOpen) setModalOpen(false);
+    }
+  );
 
   const openCreateModal = () => {
     setEditingGoal(null);
@@ -367,7 +379,7 @@ export function GoalsView() {
             type="button"
             onClick={openCreateModal}
             className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            style={{ background: 'var(--mw-primary-fill)' }}
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Goal</span>
@@ -729,10 +741,11 @@ export function GoalsView() {
                                 <button
                                   type="button"
                                   onClick={() => deleteGoalContribution(c.id)}
-                                  className="p-1 rounded text-[var(--mw-text-dim)] hover:text-red-400 cursor-pointer"
+                                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--mw-text-dim)] hover:text-[var(--mw-expense)]"
+                                  aria-label={`Hapus setoran ${c.note || c.contributorName}`}
                                   title="Hapus alokasi/setoran"
                                 >
-                                  <X className="w-3 h-3" />
+                                  <X className="w-3 h-3" aria-hidden="true" />
                                 </button>
                               )}
                             </div>
@@ -777,7 +790,7 @@ export function GoalsView() {
                     })
                   }
                   className="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs font-semibold text-white transition cursor-pointer"
-                  style={{ background: 'var(--mw-primary)' }}
+                  style={{ background: 'var(--mw-primary-fill)' }}
                 >
                   {isMember ? '+ Nabung dari Dompetku' : '+ Setor Baru'}
                 </button>
@@ -834,9 +847,10 @@ export function GoalsView() {
               <button
                 type="button"
                 onClick={() => setJoinOpen(false)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal gabung goal bersama"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -864,15 +878,15 @@ export function GoalsView() {
               </div>
 
               <div className="p-3 rounded-2xl bg-[var(--mw-primary-soft)] border border-[var(--mw-border)] flex items-start gap-2 text-[11px] text-[var(--mw-text-muted)]">
-                <ShieldCheck className="w-4 h-4 text-[var(--mw-primary)] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-[var(--mw-primary)] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  Privasi 100% aman: saldo dompet pribadi, gaji, budget, dan pengeluaran harianmu
+                  Privasi terjaga: saldo dompet pribadi, gaji, budget, dan pengeluaran harianmu
                   tetap rahasia &amp; tidak dapat dilihat oleh pasangan.
                 </span>
               </div>
 
               {joinError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
+                <div className="p-3 rounded-xl bg-[var(--mw-expense-soft)] border border-[var(--mw-expense)]/30 text-[var(--mw-expense)] text-xs font-medium">
                   {joinError}
                 </div>
               )}
@@ -890,7 +904,7 @@ export function GoalsView() {
                 type="submit"
                 disabled={joinLoading || !joinCode.trim()}
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 {joinLoading ? 'Menghubungkan...' : 'Gabung Sekarang'}
               </button>
@@ -916,9 +930,10 @@ export function GoalsView() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal target tabungan"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -969,7 +984,9 @@ export function GoalsView() {
                         key={ic}
                         type="button"
                         onClick={() => setIcon(ic)}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center border cursor-pointer"
+                        aria-label={`Pilih ikon ${ic}`}
+                        aria-pressed={icon === ic}
+                        className="w-10 h-10 rounded-xl flex items-center justify-center border"
                         style={{
                           background: icon === ic ? 'var(--mw-primary-soft)' : 'var(--mw-surface-2)',
                           borderColor: icon === ic ? 'var(--mw-primary)' : 'var(--mw-border)',
@@ -989,10 +1006,10 @@ export function GoalsView() {
                     type="checkbox"
                     checked={syncWallet}
                     onChange={(e) => setSyncWallet(e.target.checked)}
-                    className="accent-emerald-500 mt-0.5"
+                    className="accent-teal-700 mt-0.5"
                   />
                   <span className="text-[var(--mw-text)] leading-relaxed">
-                    <b>Hubungkan saldo wallet otomatis</b> — seluruh saldo di 1 wallet khusus langsung
+                    <b>Hubungkan saldo wallet otomatis:</b> seluruh saldo di 1 wallet khusus langsung
                     dihitung sebagai progres goal ini
                   </span>
                 </label>
@@ -1026,7 +1043,7 @@ export function GoalsView() {
                   type="checkbox"
                   checked={isShared}
                   onChange={(e) => setIsShared(e.target.checked)}
-                  className="accent-emerald-500"
+                  className="accent-teal-700"
                 />
                 <span className="text-[var(--mw-text)]">
                   Jadikan Goal Bersama pasangan (aktifkan kontribusi gabungan &amp; kode undangan)
@@ -1045,7 +1062,7 @@ export function GoalsView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 {editingGoal ? 'Simpan Perubahan' : 'Buat Target'}
               </button>
@@ -1054,7 +1071,7 @@ export function GoalsView() {
         </div>
       )}
 
-      {/* Existing Balance Allocation Modal (Alokasi Saldo Eksisting — zero wallet mutation!) */}
+      {/* Existing Balance Allocation Modal (Alokasi Saldo Eksisting, zero wallet mutation) */}
       {allocGoal && (() => {
         const selectedBal =
           assetWalletBalances.find((b) => b.wallet.id === allocWalletId) ?? null;
@@ -1090,9 +1107,10 @@ export function GoalsView() {
                 <button
                   type="button"
                   onClick={() => setAllocGoal(null)}
-                  className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer shrink-0"
+                  aria-label="Tutup modal alokasi saldo"
+                  className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
@@ -1125,7 +1143,7 @@ export function GoalsView() {
                     className="p-2.5 rounded-xl text-[11px] leading-relaxed"
                     style={{ background: 'var(--mw-warn-soft)', color: 'var(--mw-warn)' }}
                   >
-                    Wallet ini sudah terhubung otomatis ke goal ini — seluruh saldonya sudah
+                    Wallet ini sudah terhubung otomatis ke goal ini, sehingga seluruh saldonya sudah
                     dihitung otomatis agar tidak terhitung ganda.
                   </div>
                 )}
@@ -1216,7 +1234,7 @@ export function GoalsView() {
                   type="submit"
                   disabled={parsedAmt <= 0}
                   className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
-                  style={{ background: 'var(--mw-primary)' }}
+                  style={{ background: 'var(--mw-primary-fill)' }}
                 >
                   Simpan ke Goal
                 </button>
@@ -1245,9 +1263,10 @@ export function GoalsView() {
               <button
                 type="button"
                 onClick={() => setContribGoal(null)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal catat setoran"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -1337,7 +1356,7 @@ export function GoalsView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-saving)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 {contribIsSelfMember ? 'Simpan Setoranku' : 'Simpan Setoran Pasangan'}
               </button>
@@ -1363,9 +1382,10 @@ export function GoalsView() {
               <button
                 type="button"
                 onClick={() => setInviteGoal(null)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal berbagi goal"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -1464,7 +1484,7 @@ export function GoalsView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 Simpan Pengaturan
               </button>

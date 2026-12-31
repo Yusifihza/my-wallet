@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, Plus, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Plus, SlidersHorizontal, X } from 'lucide-react';
 import { DynamicIcon } from '@/components/IconMap';
 import { WalletLogo } from '@/components/WalletLogo';
 import { useWallet } from '@/context/WalletContext';
@@ -197,18 +197,17 @@ export function OnboardingWizard() {
                 <button
                   type="button"
                   onClick={() => setShowAddWallet((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer transition"
-                  style={{ background: 'var(--mw-primary)' }}
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl text-xs font-bold mw-btn-primary"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Tambah Wallet
                 </button>
                 <button
                   type="button"
                   onClick={fillQuickSample}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] text-[var(--mw-text-muted)] cursor-pointer transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl text-xs font-semibold bg-[var(--mw-cream)] hover:bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] transition"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[var(--mw-primary)]" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--mw-primary)]" aria-hidden="true" />
                   Isi contoh angka
                 </button>
               </div>
@@ -224,9 +223,10 @@ export function OnboardingWizard() {
                   <button
                     type="button"
                     onClick={() => setShowAddWallet(false)}
-                    className="p-1 rounded-lg text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer"
+                    aria-label="Tutup form tambah wallet"
+                    className="w-9 h-9 rounded-lg text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -269,7 +269,7 @@ export function OnboardingWizard() {
                   <button
                     type="submit"
                     className="px-4 py-1.5 rounded-xl font-semibold text-white cursor-pointer"
-                    style={{ background: 'var(--mw-primary)' }}
+                    style={{ background: 'var(--mw-primary-fill)' }}
                   >
                     Simpan Wallet
                   </button>
@@ -297,7 +297,7 @@ export function OnboardingWizard() {
                 if (list.length === 0) return null;
                 return (
                   <div key={grp} className="space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--mw-text-dim)] px-1">
+                    <div className="text-xs font-bold text-[var(--mw-text-muted)] px-1 pb-1 mw-divider-dashed">
                       {WALLET_GROUP_LABELS[grp]}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -358,7 +358,7 @@ export function OnboardingWizard() {
                 type="button"
                 onClick={handleStep1Next}
                 className="px-5 py-3 rounded-2xl text-sm font-semibold text-white inline-flex items-center gap-2 cursor-pointer transition"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 <span>Lanjut</span>
                 <ArrowRight className="w-4 h-4" />
@@ -400,7 +400,7 @@ export function OnboardingWizard() {
               </div>
             </div>
 
-            {/* 4 Allocation Cards — Vertical Stack on Mobile, 2x2 / 4 cols on Desktop */}
+            {/* 4 Allocation Cards: Vertical Stack on Mobile, 2x2 / 4 cols on Desktop */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-xs">
               <div className="p-3.5 rounded-2xl bg-[var(--mw-surface-2)] border border-[var(--mw-border)] flex items-center justify-between md:block gap-2">
                 <div className="text-[var(--mw-text-muted)]">Target Income</div>
@@ -454,7 +454,7 @@ export function OnboardingWizard() {
                     </span>
                   </div>
                   <p className="text-[var(--mw-text-muted)] mt-1">
-                    Tidak masalah untuk mulai dulu—kamu bisa menyesuaikan plafon kategori kapan saja di menu <b>Budget</b>.
+                    Tidak masalah untuk mulai dulu, kamu bisa menyesuaikan plafon kategori kapan saja di menu <b>Budget</b>.
                   </p>
                 </div>
               </div>
@@ -473,7 +473,7 @@ export function OnboardingWizard() {
                 type="button"
                 onClick={completeOnboarding}
                 className="px-6 py-3 rounded-2xl text-sm font-semibold text-white inline-flex items-center gap-2 cursor-pointer transition"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 <Check className="w-4 h-4" />
                 <span>Masuk ke My Wallet</span>

@@ -135,7 +135,7 @@ interface WalletContextValue {
   continueLocalMode: () => void;
   signOut: () => Promise<void>;
   refreshCloudData: (silent?: boolean) => Promise<void>;
-  // Mutations — Phase 1
+  // Core mutations
   addTransaction: (
     tx: Omit<Transaction, 'id' | 'createdAt'>,
     options?: AddTransactionOptions
@@ -174,7 +174,7 @@ interface WalletContextValue {
   completeOnboarding: () => void;
   reopenOnboarding: () => void;
   resetLocalData: () => void;
-  // Mutations — Phase 2 & 3
+  // Portfolio, recurring, and sync mutations
   addInvestmentProduct: (
     prod: Omit<InvestmentProduct, 'id' | 'sortOrder' | 'updatedAt'>
   ) => void;
@@ -259,7 +259,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   // Apply theme to <html>
   useEffect(() => {
-    const pref = dataset.profile.theme || 'dark';
+    const pref = dataset.profile.theme || 'light';
     const resolved =
       pref === 'system'
         ? window.matchMedia('(prefers-color-scheme: light)').matches
@@ -269,7 +269,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute('data-theme', resolved);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', resolved === 'dark' ? '#0a1015' : '#f4f7f9');
+      metaTheme.setAttribute('content', resolved === 'dark' ? '#0b191b' : '#eff8f7');
     }
   }, [dataset.profile.theme]);
 
@@ -290,7 +290,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     } else {
       metaViewport.setAttribute(
         'content',
-        'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'
+        'width=device-width, initial-scale=1, viewport-fit=cover'
       );
     }
   }, [viewMode]);
@@ -443,7 +443,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [authMode]
   );
 
-  // ==================== AUTH ACTIONS ====================
+  // Auth actions
 
   const signInWithGoogle = useCallback(async (): Promise<AuthActionResult> => {
     const supabase = getSupabaseBrowserClient();
@@ -590,7 +590,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setAuthMode('unauthenticated');
   }, [authMode]);
 
-  // ==================== MUTATIONS — PHASE 1 ====================
+  // Core mutations
 
   const addTransaction = useCallback(
     (input: Omit<Transaction, 'id' | 'createdAt'>, options?: AddTransactionOptions): Transaction => {
@@ -1274,7 +1274,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [authMode, cloudUserId, commitDataset, dataset.profile.privacyMode, showToast]
   );
 
-  // ==================== MUTATIONS — PHASE 2 & 3 ====================
+  // Portfolio, recurring, and sync mutations
 
   const addInvestmentProduct = useCallback(
     (input: Omit<InvestmentProduct, 'id' | 'sortOrder' | 'updatedAt'>) => {
@@ -1624,7 +1624,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         }
         return { ...prev, aiMemory: nextMem };
       });
-      showToast(vote === 'up' ? '👍 Disimpan ke AI Memory' : '👎 Preferensi disimpan ke AI Memory');
+      showToast(vote === 'up' ? 'Disimpan ke AI Memory' : 'Preferensi disimpan ke AI Memory');
     },
     [authMode, cloudUserId, commitDataset, showToast]
   );
@@ -1706,16 +1706,16 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const loadThreeMonthDummyData = useCallback(() => {
     commitDataset((prev) => applyThreeMonthDummyData(prev, new Date()));
-    showToast('🧪 Data dummy 3 bulan dimuat (bisa dihapus 1-klik kapan saja)');
+    showToast('Data dummy 3 bulan dimuat (bisa dihapus 1 klik kapan saja)');
   }, [commitDataset, showToast]);
 
   const removeDummyData = useCallback(() => {
     commitDataset((prev) => clearDummyData(prev, new Date()));
     setPeriod('this_month');
-    showToast('🧹 Data dummy dihapus — mulai bersih dari 0');
+    showToast('Data dummy dihapus, mulai bersih dari 0');
   }, [commitDataset, showToast]);
 
-  // ==================== PROFILE ====================
+  // Profile actions
 
   const syncProfileField = useCallback(
     (fields: Record<string, unknown>) => {
@@ -1775,7 +1775,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     showToast('Data lokal dikembalikan ke awal');
   }, [showToast]);
 
-  // ==================== DERIVED METRICS ====================
+  // Derived metrics
 
   const periodInfo = useMemo(
     () =>

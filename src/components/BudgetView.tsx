@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -19,6 +19,7 @@ import {
   formatIDR,
   parseAmountExpression,
 } from '@/lib/finance';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import type { CategoryType } from '@/types/finance';
 
 const CATEGORY_ICONS = [
@@ -69,6 +70,13 @@ export function BudgetView() {
   const [newSubName, setNewSubName] = useState('');
   const [newSubBudget, setNewSubBudget] = useState('');
   const [newSubAliases, setNewSubAliases] = useState('');
+
+  const closeBudgetModal = useCallback(() => {
+    if (addSubCatId) setAddSubCatId(null);
+    else if (showAddCat) setShowAddCat(false);
+  }, [addSubCatId, showAddCat]);
+
+  useEscapeKey(Boolean(showAddCat || addSubCatId), closeBudgetModal);
 
   const allocation = useMemo(
     () => calculateZeroBasedAllocation(dataset.categories, dataset.subcategories),
@@ -204,7 +212,7 @@ export function BudgetView() {
             type="button"
             onClick={() => setShowAddCat(true)}
             className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            style={{ background: 'var(--mw-primary-fill)' }}
           >
             <FolderPlus className="w-3.5 h-3.5" />
             <span>Kategori</span>
@@ -348,10 +356,11 @@ export function BudgetView() {
                         <button
                           type="button"
                           onClick={commitEdit}
-                          className="p-1.5 rounded-lg text-white cursor-pointer"
-                          style={{ background: 'var(--mw-primary)' }}
+                          aria-label="Simpan batas kategori"
+                          className="w-10 h-10 rounded-lg text-white flex items-center justify-center"
+                          style={{ background: 'var(--mw-primary-fill)' }}
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     ) : (
@@ -374,6 +383,7 @@ export function BudgetView() {
                         </div>
                         <button
                           type="button"
+                          aria-label={`Ubah plafon kategori ${cat.name}`}
                           title="Ubah plafon kategori"
                           onClick={() =>
                             setEditingTarget({
@@ -382,9 +392,9 @@ export function BudgetView() {
                               value: cat.budgetCap ? String(cat.budgetCap) : '',
                             })
                           }
-                          className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer"
+                          className="w-9 h-9 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </>
                     )}
@@ -442,10 +452,11 @@ export function BudgetView() {
                               <button
                                 type="button"
                                 onClick={commitEdit}
-                                className="p-1 rounded-lg text-white cursor-pointer"
-                                style={{ background: 'var(--mw-primary)' }}
+                                aria-label="Simpan budget sub-kategori"
+                                className="w-9 h-9 rounded-lg text-white flex items-center justify-center"
+                                style={{ background: 'var(--mw-primary-fill)' }}
                               >
-                                <Check className="w-3 h-3" />
+                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                             </div>
                           ) : (
@@ -458,6 +469,7 @@ export function BudgetView() {
                               </span>
                               <button
                                 type="button"
+                                aria-label={`Ubah budget sub-kategori ${sub.name}`}
                                 title="Ubah budget sub-kategori"
                                 onClick={() =>
                                   setEditingTarget({
@@ -466,9 +478,9 @@ export function BudgetView() {
                                     value: sub.monthlyBudget ? String(sub.monthlyBudget) : '',
                                   })
                                 }
-                                className="p-1 rounded-lg hover:bg-[var(--mw-surface-3)] text-[var(--mw-text-dim)] hover:text-[var(--mw-text)] cursor-pointer"
+                                className="w-8 h-8 rounded-lg hover:bg-[var(--mw-surface-3)] text-[var(--mw-text-dim)] hover:text-[var(--mw-text)] flex items-center justify-center"
                               >
-                                <Pencil className="w-3 h-3" />
+                                <Pencil className="w-3 h-3" aria-hidden="true" />
                               </button>
                             </>
                           )}
@@ -516,9 +528,10 @@ export function BudgetView() {
               <button
                 type="button"
                 onClick={() => setShowAddCat(false)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal tambah kategori"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -557,7 +570,9 @@ export function BudgetView() {
                       key={ic}
                       type="button"
                       onClick={() => setNewCatIcon(ic)}
-                      className="w-9 h-9 rounded-xl flex items-center justify-center border cursor-pointer"
+                      aria-label={`Pilih ikon ${ic}`}
+                      aria-pressed={newCatIcon === ic}
+                      className="w-10 h-10 rounded-xl flex items-center justify-center border"
                       style={{
                         background:
                           newCatIcon === ic ? 'var(--mw-primary-soft)' : 'var(--mw-surface-2)',
@@ -588,7 +603,7 @@ export function BudgetView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 Simpan Kategori
               </button>
@@ -614,9 +629,10 @@ export function BudgetView() {
               <button
                 type="button"
                 onClick={() => setAddSubCatId(null)}
-                className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                aria-label="Tutup modal tambah sub-kategori"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -672,7 +688,7 @@ export function BudgetView() {
               <button
                 type="submit"
                 className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 Simpan Sub-Kategori
               </button>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { AlertTriangle, SendHorizontal, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, MessageSquarePlus, SendHorizontal, X } from 'lucide-react';
 import { useWallet } from '@/context/WalletContext';
 import {
   CHAT_TYPE_LABEL,
@@ -19,11 +19,12 @@ const PLACEHOLDERS = [
   'Coba: nabung 1jt bibit wedding / parkir 5rb kemarin...',
 ];
 
+// WCAG AA >= 5.1:1 badge pairs on the deep teal preview chip
 const TYPE_STYLE: Record<ChatTxType, { color: string; bg: string }> = {
-  expense: { color: '#ffffff', bg: '#ef4444' },
-  income: { color: '#047857', bg: '#ffffff' },
-  saving: { color: '#ffffff', bg: '#0284c7' },
-  saving_withdrawal: { color: '#ffffff', bg: '#d97706' },
+  expense: { color: '#ffffff', bg: '#c63e22' },
+  income: { color: '#0e5b57', bg: '#ffffff' },
+  saving: { color: '#ffffff', bg: '#186fa3' },
+  saving_withdrawal: { color: '#0f2b2a', bg: '#ffd23f' },
   transfer: { color: '#ffffff', bg: '#334155' },
 };
 
@@ -79,7 +80,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
   const forceDesktop = viewMode === 'desktop';
 
   const walletName = (id: string | null) =>
-    visibleWallets.find((w) => w.id === id)?.name ?? '—';
+    visibleWallets.find((w) => w.id === id)?.name ?? '-';
   const subName = (id: string | null) =>
     dataset.subcategories.find((s) => s.id === id)?.name ?? null;
   const goalName = (id: string | null) =>
@@ -99,10 +100,10 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
   };
 
   const positionClass = forceMobile
-    ? 'fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] px-3 bottom-[calc(5.15rem+env(safe-area-inset-bottom))] z-30 pointer-events-none'
+    ? 'fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] px-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 pointer-events-none'
     : forceDesktop
       ? 'fixed bottom-4 left-60 xl:left-64 right-0 px-6 z-30 flex justify-center pointer-events-none'
-      : 'fixed inset-x-0 bottom-[calc(5.15rem+env(safe-area-inset-bottom))] px-3 md:bottom-4 md:left-20 xl:left-64 md:px-6 z-30 flex justify-center pointer-events-none';
+      : 'fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] px-3 md:bottom-4 md:left-20 xl:left-64 md:px-6 z-30 flex justify-center pointer-events-none';
 
   const isTransferLike =
     parsed &&
@@ -117,11 +118,10 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
   return (
     <div className={positionClass}>
       <div className="w-full max-w-[640px] flex flex-col items-stretch gap-1.5 pointer-events-auto">
-        {/* LIVE PREVIEW CHIP */}
         {parsed && previewStyle && (
           <div className="flex flex-wrap items-center gap-1.5 px-1 animate-sheet-up">
             <div
-              className="max-w-full inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-2xl border text-[11px] leading-snug"
+              className="max-w-full inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1.5 rounded-2xl border-[1.5px] text-[11px] leading-snug"
               style={{
                 background: 'var(--mw-chat-chip-bg)',
                 borderColor: parsed.valid ? 'var(--mw-chat-border)' : 'var(--mw-chat-warn)',
@@ -129,7 +129,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
               }}
             >
               <span
-                className="font-bold px-1.5 py-0.5 rounded-full text-[10px] shrink-0"
+                className="font-bold px-2 py-0.5 rounded-full text-[10px] shrink-0"
                 style={{ background: previewStyle.bg, color: previewStyle.color }}
               >
                 {CHAT_TYPE_LABEL[parsed.type]}
@@ -137,25 +137,25 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
 
               {previewSub && parsed.type !== 'transfer' && (
                 <>
-                  <span className="text-[var(--mw-chat-placeholder)]">•</span>
+                  <span className="text-[var(--mw-chat-placeholder)]" aria-hidden="true">•</span>
                   <span className="font-semibold text-[var(--mw-chat-text)] truncate max-w-[140px]">
                     {previewSub}
                   </span>
                 </>
               )}
 
-              <span className="text-[var(--mw-chat-placeholder)]">•</span>
+              <span className="text-[var(--mw-chat-placeholder)]" aria-hidden="true">•</span>
               <span className="font-bold tab-num text-[var(--mw-chat-text)]">
-                {parsed.amount > 0 ? formatIDR(parsed.amount, privacy) : 'Rp—'}
+                {parsed.amount > 0 ? formatIDR(parsed.amount, privacy) : 'Rp0'}
               </span>
 
-              <span className="text-[var(--mw-chat-placeholder)]">•</span>
+              <span className="text-[var(--mw-chat-placeholder)]" aria-hidden="true">•</span>
               {isTransferLike ? (
-                <span className="text-[var(--mw-chat-text)] opacity-90 font-medium">
-                  {walletName(parsed.walletId)} ➔ {walletName(parsed.toWalletId)}
+                <span className="text-[var(--mw-chat-text)] font-medium">
+                  {walletName(parsed.walletId)} ke {walletName(parsed.toWalletId)}
                 </span>
               ) : (
-                <span className="text-[var(--mw-chat-text)] opacity-90 font-medium">
+                <span className="text-[var(--mw-chat-text)] font-medium">
                   {walletName(parsed.walletId)}
                 </span>
               )}
@@ -180,13 +180,13 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
 
               {parsed.date !== today && (
                 <span className="text-[10px] font-medium text-[var(--mw-chat-placeholder)]">
-                  • {formatDateID(parsed.date, today)}
+                  · {formatDateID(parsed.date, today)}
                 </span>
               )}
 
               {parsed.note && (
                 <span className="text-[10px] text-[var(--mw-chat-placeholder)] truncate max-w-[120px]">
-                  “{parsed.note}”
+                  ({parsed.note})
                 </span>
               )}
 
@@ -195,7 +195,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
                   className="inline-flex items-center gap-1 font-semibold text-[10px]"
                   style={{ color: 'var(--mw-chat-warn)' }}
                 >
-                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                  <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
                   {parsed.warnings[0]}
                 </span>
               )}
@@ -203,16 +203,15 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
           </div>
         )}
 
-        {/* FLOATING PILL CHAT BAR */}
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full border-[1.5px] border-[var(--mw-chat-border)] transition focus-within:border-white/85 focus-within:ring-2 focus-within:ring-emerald-300/40"
+          className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full border-[1.5px] border-[var(--mw-chat-border)] transition focus-within:ring-2 focus-within:ring-[#ffd23f]"
           style={{
             background: 'var(--mw-chat-bg)',
             boxShadow: 'var(--mw-chat-shadow)',
           }}
         >
-          <Sparkles
+          <MessageSquarePlus
             className="w-4 h-4 shrink-0"
             style={{ color: 'var(--mw-chat-icon)' }}
             aria-hidden="true"
@@ -226,7 +225,7 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
             onChange={(e) => setText(e.target.value)}
             placeholder={PLACEHOLDERS[placeholderIdx]}
             aria-label="Catat transaksi cepat dengan ketikan natural"
-            className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[var(--mw-chat-text)] placeholder:text-[var(--mw-chat-placeholder)] focus:outline-none py-1 caret-white"
+            className="mw-chat-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[var(--mw-chat-text)] placeholder:text-[var(--mw-chat-placeholder)] focus:outline-none py-1.5 caret-[#ffd23f]"
           />
           {text && (
             <button
@@ -236,32 +235,30 @@ export function FloatingChatBar({ mobileMenuOpen = false }: { mobileMenuOpen?: b
                 inputRef.current?.focus();
               }}
               aria-label="Bersihkan ketikan"
-              className="p-1.5 rounded-full text-[var(--mw-chat-placeholder)] hover:text-[var(--mw-chat-text)] hover:bg-[var(--mw-chat-hover-bg)] transition cursor-pointer shrink-0"
+              className="w-11 h-11 -my-1 rounded-full flex items-center justify-center text-[var(--mw-chat-placeholder)] hover:text-[var(--mw-chat-text)] hover:bg-[var(--mw-chat-hover-bg)] transition shrink-0"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
           <button
             type="submit"
             disabled={!parsed?.valid}
             aria-label="Kirim dan catat transaksi"
-            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-95"
+            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition active:translate-y-[1px]"
             style={
               parsed?.valid
                 ? {
                     background: 'var(--mw-chat-btn-active-bg)',
                     color: 'var(--mw-chat-btn-active-fg)',
-                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.22)',
-                    cursor: 'pointer',
+                    borderBottom: '2px solid var(--mw-accent-ledge)',
                   }
                 : {
                     background: 'var(--mw-chat-btn-idle-bg)',
                     color: 'var(--mw-chat-btn-idle-fg)',
-                    cursor: 'not-allowed',
                   }
             }
           >
-            <SendHorizontal className="w-4 h-4" />
+            <SendHorizontal className="w-4 h-4" aria-hidden="true" />
           </button>
         </form>
       </div>

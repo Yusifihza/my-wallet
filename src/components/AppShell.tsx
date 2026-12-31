@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -8,6 +8,7 @@ import {
   BarChart3,
   Camera,
   Cloud,
+  Compass,
   Eye,
   EyeOff,
   FlaskConical,
@@ -15,10 +16,11 @@ import {
   Home,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   PieChart,
   Plus,
   Settings,
-  Sparkles,
   Sun,
   Target,
   Wallet,
@@ -32,18 +34,36 @@ import { ReceiptScannerModal } from '@/components/ReceiptScannerModal';
 import { WalletLogo } from '@/components/WalletLogo';
 import { useWallet } from '@/context/WalletContext';
 import { buildPeriodOptions } from '@/lib/finance';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import type { PeriodPreset } from '@/types/finance';
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Beranda', icon: Home },
-  { href: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
-  { href: '/wallets', label: 'Wallet & Bibit', icon: Wallet },
-  { href: '/budget', label: 'Budget', icon: PieChart },
-  { href: '/goals', label: 'Goals', icon: Target },
-  { href: '/analytics', label: 'Analitik', icon: BarChart3 },
-  { href: '/advisor', label: 'AI Advisor', icon: Sparkles },
-  { href: '/settings', label: 'Settings', icon: Settings },
+const NAV_GROUPS = [
+  {
+    label: 'Utama',
+    items: [
+      { href: '/', label: 'Beranda', icon: Home },
+      { href: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
+      { href: '/wallets', label: 'Wallet & Bibit', icon: Wallet },
+    ],
+  },
+  {
+    label: 'Perencanaan',
+    items: [
+      { href: '/budget', label: 'Budget', icon: PieChart },
+      { href: '/goals', label: 'Goals', icon: Target },
+      { href: '/analytics', label: 'Analitik', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'Asisten & Akun',
+    items: [
+      { href: '/advisor', label: 'AI Advisor', icon: Compass },
+      { href: '/settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ];
+
+const SIDEBAR_STORAGE_KEY = 'mw_sidebar_collapsed_v1';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -64,6 +84,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useWallet();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+    setTimeout(() => menuTriggerRef.current?.focus(), 0);
+  }, []);
+
+  useEscapeKey(mobileMenuOpen, closeMobileMenu);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const periodOptions = useMemo(
     () => (loading ? [] : buildPeriodOptions(dataset.transactions)),
     [dataset.transactions, loading]
@@ -75,7 +124,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex items-center justify-center bg-[var(--mw-bg)]">
         <div className="flex flex-col items-center gap-3">
           <WalletLogo size="lg" />
-          <p className="text-xs text-[var(--mw-text-muted)]">Memuat data dompetmu...</p>
+          <p className="text-xs font-medium text-[var(--mw-text-muted)]">
+            Memuat data dompetmu...
+          </p>
         </div>
       </div>
     );
@@ -91,17 +142,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const toastPositionClass = showChatBar
     ? forceMobile
-      ? 'fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-50 animate-sheet-up'
+      ? 'fixed bottom-[calc(9.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-50 animate-sheet-up'
       : forceDesktop
         ? 'fixed bottom-20 right-6 w-96 z-50 animate-sheet-up'
-        : 'fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] md:bottom-20 right-4 left-4 md:left-auto md:w-96 z-50 animate-sheet-up'
+        : 'fixed bottom-[calc(9.75rem+env(safe-area-inset-bottom))] md:bottom-20 right-4 left-4 md:left-auto md:w-96 z-50 animate-sheet-up'
     : 'fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 animate-sheet-up';
 
   const toastBanner = toast ? (
-    <div className={toastPositionClass}>
-      <div className="px-4 py-3 rounded-2xl bg-[var(--mw-surface)] border border-[var(--mw-border)] shadow-xl flex items-center justify-between gap-3 text-xs">
-        <span className="text-[var(--mw-text)] font-medium truncate">{toast.text}</span>
-        <div className="flex items-center gap-2.5 shrink-0">
+    <div className={toastPositionClass} role="status" aria-live="polite">
+      <div className="pl-4 pr-2 py-2 rounded-2xl bg-[var(--mw-surface)] border-[1.5px] border-[var(--mw-border-strong)] mw-elevated flex items-center justify-between gap-2 text-xs">
+        <span className="text-[var(--mw-text)] font-semibold truncate">{toast.text}</span>
+        <div className="flex items-center gap-1 shrink-0">
           {toast.action && toast.actionLabel && (
             <button
               type="button"
@@ -109,7 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 toast.action?.();
                 dismissToast();
               }}
-              className="font-bold text-[var(--mw-text)] hover:underline cursor-pointer"
+              className="px-2.5 min-h-[36px] rounded-lg font-bold text-[var(--mw-text)] hover:bg-[var(--mw-surface-2)] transition"
             >
               {toast.actionLabel}
             </button>
@@ -121,7 +172,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 toast.undo?.();
                 dismissToast();
               }}
-              className="font-bold text-[var(--mw-primary)] hover:underline cursor-pointer"
+              className="px-2.5 min-h-[36px] rounded-lg font-bold text-[var(--mw-primary)] hover:bg-[var(--mw-primary-soft)] transition"
             >
               Undo
             </button>
@@ -129,9 +180,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={dismissToast}
-            className="text-[var(--mw-text-dim)] hover:text-[var(--mw-text)] cursor-pointer"
+            aria-label="Tutup notifikasi"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--mw-text-dim)] hover:text-[var(--mw-text)] hover:bg-[var(--mw-surface-2)] transition"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -147,8 +199,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const isDark = dataset.profile.theme !== 'light';
+  const isDark = dataset.profile.theme === 'dark';
   const privacy = dataset.profile.privacyMode;
+  const compactRail = sidebarCollapsed;
 
   return (
     <div
@@ -156,23 +209,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         forceMobile ? 'justify-center' : ''
       }`}
     >
-      {/* TABLET ICON RAIL (md .. xl) & DESKTOP FULL SIDEBAR (xl+) */}
+      {/* SIDEBAR SHELL (Tablet Icon Rail + Collapsible Desktop Sidebar) */}
       {!forceMobile && (
         <aside
           className={`${
             forceDesktop
-              ? 'flex w-60 xl:w-64 p-4'
-              : 'hidden md:flex md:w-20 xl:w-64 p-3 xl:p-4'
-          } shrink-0 flex-col justify-between border-r border-[var(--mw-border)] bg-[var(--mw-surface)] sticky top-0 h-screen`}
+              ? compactRail
+                ? 'flex w-20 p-3'
+                : 'flex w-64 p-4'
+              : compactRail
+                ? 'hidden md:flex md:w-20 p-3'
+                : 'hidden md:flex md:w-20 xl:w-64 p-3 xl:p-4'
+          } shrink-0 flex-col justify-between border-r-[1.5px] border-[var(--mw-border)] bg-[var(--mw-surface)] sticky top-0 h-screen transition-[width] duration-150`}
         >
-          <div className="space-y-6">
+          <div className="space-y-5 overflow-y-auto mw-scroll pr-0.5">
             <div
-              className={`flex items-center px-1 pt-1 ${
-                forceDesktop ? 'justify-start' : 'justify-center xl:justify-start'
+              className={`flex items-center gap-2 px-1 pt-1 ${
+                compactRail
+                  ? 'justify-center flex-col gap-3'
+                  : forceDesktop
+                    ? 'justify-between'
+                    : 'justify-center xl:justify-between'
               }`}
             >
-              <Link href="/" aria-label="My Wallet Beranda">
-                {forceDesktop ? (
+              <Link href="/" aria-label="My Wallet Beranda" className="min-h-[44px] inline-flex items-center">
+                {compactRail ? (
+                  <WalletLogo size="md" showWordmark={false} />
+                ) : forceDesktop ? (
                   <WalletLogo size="md" showWordmark />
                 ) : (
                   <>
@@ -185,51 +248,98 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </>
                 )}
               </Link>
+
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-expanded={!compactRail}
+                aria-label={compactRail ? 'Perluas navigasi samping' : 'Ciutkan navigasi samping'}
+                title={compactRail ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+                className={`${
+                  forceDesktop ? 'flex' : 'hidden xl:flex'
+                } w-10 h-10 rounded-xl items-center justify-center text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] hover:bg-[var(--mw-surface-2)] border border-transparent hover:border-[var(--mw-border)] transition shrink-0`}
+              >
+                {compactRail ? (
+                  <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
 
-            <nav className="space-y-1" aria-label="Navigasi utama">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={item.label}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
-                      forceDesktop ? 'justify-start' : 'justify-center xl:justify-start'
-                    }`}
-                    style={{
-                      background: active ? 'var(--mw-primary-soft)' : 'transparent',
-                      color: active ? 'var(--mw-primary)' : 'var(--mw-text-muted)',
-                    }}
+            <nav className="space-y-4" aria-label="Navigasi utama">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.label} className="space-y-1">
+                  <div
+                    className={`${
+                      compactRail
+                        ? 'hidden'
+                        : forceDesktop
+                          ? 'block'
+                          : 'hidden xl:block'
+                    } px-3 pb-1 text-[11px] font-bold text-[var(--mw-text-dim)]`}
                   >
-                    <Icon className="w-5 h-5 shrink-0" />
-                    <span className={forceDesktop ? 'inline' : 'hidden xl:inline'}>
-                      {item.label}
-                    </span>
-                  </Link>
-                );
-              })}
+                    {group.label}
+                  </div>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active =
+                      item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        title={item.label}
+                        aria-label={item.label}
+                        aria-current={active ? 'page' : undefined}
+                        className={`relative flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-sm transition ${
+                          compactRail
+                            ? 'justify-center'
+                            : forceDesktop
+                              ? 'justify-start'
+                              : 'justify-center xl:justify-start'
+                        } ${
+                          active
+                            ? 'font-bold bg-[var(--mw-primary-soft)] text-[var(--mw-primary)] border border-[var(--mw-border-strong)]'
+                            : 'font-medium text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] hover:bg-[var(--mw-surface-2)] border border-transparent'
+                        }`}
+                      >
+                        {active && (
+                          <span
+                            className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[var(--mw-primary)]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span
+                          className={
+                            compactRail ? 'hidden' : forceDesktop ? 'inline' : 'hidden xl:inline'
+                          }
+                        >
+                          {item.label}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
           </div>
 
-          <div className="space-y-3">
-            {/* Storage mode badge */}
+          <div className="space-y-2.5 pt-3 border-t border-dashed border-[var(--mw-border)]">
             <div
               className={`${
-                forceDesktop ? 'flex' : 'hidden xl:flex'
-              } items-center gap-2 px-3 py-2 rounded-xl bg-[var(--mw-surface-2)] text-xs text-[var(--mw-text-muted)]`}
+                compactRail ? 'hidden' : forceDesktop ? 'flex' : 'hidden xl:flex'
+              } items-center gap-2 px-3 py-2 rounded-xl bg-[var(--mw-cream)] border border-[var(--mw-border)] text-xs font-medium text-[var(--mw-text-muted)]`}
             >
               {authMode === 'supabase' ? (
                 <>
-                  <Cloud className="w-3.5 h-3.5 text-[var(--mw-primary)] shrink-0" />
+                  <Cloud className="w-3.5 h-3.5 text-[var(--mw-primary)] shrink-0" aria-hidden="true" />
                   <span className="truncate">Tersinkron Supabase</span>
                 </>
               ) : (
                 <>
-                  <HardDrive className="w-3.5 h-3.5 text-[var(--mw-text-dim)] shrink-0" />
+                  <HardDrive className="w-3.5 h-3.5 text-[var(--mw-text-dim)] shrink-0" aria-hidden="true" />
                   <span className="truncate">Mode Lokal (Offline)</span>
                 </>
               )}
@@ -238,28 +348,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={openReceiptScanner}
-              className="w-full py-2.5 px-3 rounded-2xl text-xs font-semibold bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] text-[var(--mw-text)] flex items-center justify-center gap-2 cursor-pointer transition"
+              aria-label="Scan Struk AI"
+              className="w-full min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-bold bg-[var(--mw-cream)] hover:bg-[var(--mw-surface-2)] border-[1.5px] border-[var(--mw-border)] text-[var(--mw-text)] flex items-center justify-center gap-2 transition"
               title="Scan Struk AI"
             >
-              <Camera className="w-4 h-4 text-[var(--mw-primary)] shrink-0" />
-              <span className={forceDesktop ? 'inline' : 'hidden xl:inline'}>Scan Struk AI</span>
+              <Camera className="w-4 h-4 text-[var(--mw-primary)] shrink-0" aria-hidden="true" />
+              <span
+                className={compactRail ? 'hidden' : forceDesktop ? 'inline' : 'hidden xl:inline'}
+              >
+                Scan Struk
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => openQuickInput({ mode: 'create' })}
-              className="w-full py-3 px-3 rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2 cursor-pointer transition shadow-sm"
-              style={{ background: 'var(--mw-primary)' }}
+              aria-label="Tambah Transaksi Baru"
+              className="w-full min-h-[46px] py-2.5 px-3 rounded-xl text-sm font-extrabold mw-btn-accent flex items-center justify-center gap-2"
               title="Tambah Transaksi (N)"
             >
-              <Plus className="w-5 h-5 shrink-0" />
-              <span className={forceDesktop ? 'inline' : 'hidden xl:inline'}>
+              <Plus className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span
+                className={compactRail ? 'hidden' : forceDesktop ? 'inline' : 'hidden xl:inline'}
+              >
                 Tambah Transaksi
               </span>
               <kbd
                 className={`${
-                  forceDesktop ? 'inline-block' : 'hidden xl:inline-block'
-                } text-xs px-1.5 py-0.5 rounded bg-black/20 font-mono`}
+                  compactRail
+                    ? 'hidden'
+                    : forceDesktop
+                      ? 'inline-block'
+                      : 'hidden xl:inline-block'
+                } text-[11px] px-1.5 py-0.5 rounded bg-black/10 font-mono font-bold`}
               >
                 N
               </kbd>
@@ -272,30 +393,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div
         className={`flex-1 flex flex-col min-w-0 ${
           forceMobile
-            ? 'max-w-[480px] w-full border-x border-[var(--mw-border)] shadow-2xl bg-[var(--mw-bg)]'
+            ? 'max-w-[480px] w-full border-x-[1.5px] border-[var(--mw-border)] bg-[var(--mw-bg)]'
             : ''
         }`}
       >
-        {/* TOP HEADER (Mobile + Tablet + Desktop) */}
+        {/* TOP HEADER */}
         <header
-          className={`sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-surface)]/90 backdrop-blur-md py-3 flex items-center justify-between gap-3 ${
-            forceMobile ? 'px-4' : 'px-4 md:px-6'
+          className={`sticky top-0 z-30 border-b-[1.5px] border-[var(--mw-border)] bg-[var(--mw-surface)] py-2.5 flex items-center justify-between gap-2 ${
+            forceMobile ? 'px-3' : 'px-3 sm:px-4 md:px-6'
           }`}
         >
-          {/* Mobile Brand */}
-          <div className={forceMobile ? 'block' : forceDesktop ? 'hidden' : 'md:hidden'}>
-            <Link href="/">
-              <WalletLogo size="sm" />
+          <div className={`${forceMobile ? 'block' : forceDesktop ? 'hidden' : 'md:hidden'} shrink-0`}>
+            <Link
+              href="/"
+              aria-label="My Wallet Beranda"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center sm:justify-start"
+            >
+              <WalletLogo
+                size="sm"
+                wordmarkClassName={forceMobile ? 'hidden' : 'hidden sm:inline'}
+              />
             </Link>
           </div>
 
-          {/* Desktop / Tablet Period Filter */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-1 min-w-0 md:flex-none">
             <label
               htmlFor="global-period"
               className={`${
                 forceMobile ? 'hidden' : forceDesktop ? 'inline' : 'hidden md:inline'
-              } text-xs text-[var(--mw-text-muted)]`}
+              } text-xs font-semibold text-[var(--mw-text-muted)] shrink-0`}
             >
               Periode:
             </label>
@@ -303,7 +429,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               id="global-period"
               value={safePeriod}
               onChange={(e) => setPeriod(e.target.value as PeriodPreset)}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] focus:outline-none focus:border-[var(--mw-primary)] cursor-pointer"
+              className="w-full max-w-[188px] md:w-auto md:max-w-none px-2.5 sm:px-3 min-h-[44px] rounded-xl text-xs font-bold bg-[var(--mw-cream)] border-[1.5px] border-[var(--mw-border)] text-[var(--mw-text)] hover:border-[var(--mw-border-strong)] truncate transition"
             >
               {periodOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -313,28 +439,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </select>
           </div>
 
-          {/* Right Utility Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={openReceiptScanner}
-              aria-label="Scan Struk AI"
-              title="Scan Struk AI"
+              aria-label="Scan Struk"
+              title="Scan Struk"
               className={`${
                 forceMobile ? 'hidden' : forceDesktop ? 'flex' : 'hidden md:flex'
-              } w-9 h-9 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] items-center justify-center text-[var(--mw-primary)] cursor-pointer transition`}
+              } w-11 h-11 rounded-xl bg-[var(--mw-cream)] hover:bg-[var(--mw-surface-2)] border-[1.5px] border-[var(--mw-border)] items-center justify-center text-[var(--mw-primary)] transition`}
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={togglePrivacyMode}
               aria-label={privacy ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
+              aria-pressed={privacy}
               title={privacy ? 'Tampilkan nominal' : 'Mode privasi'}
-              className="w-9 h-9 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] flex items-center justify-center text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer transition"
+              className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border-[1.5px] border-[var(--mw-border)] flex items-center justify-center text-[var(--mw-text)] transition"
             >
-              {privacy ? <EyeOff className="w-4 h-4 text-[var(--mw-primary)]" /> : <Eye className="w-4 h-4" />}
+              {privacy ? (
+                <EyeOff className="w-4 h-4 text-[var(--mw-primary)]" aria-hidden="true" />
+              ) : (
+                <Eye className="w-4 h-4" aria-hidden="true" />
+              )}
             </button>
 
             <button
@@ -342,42 +472,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setTheme(isDark ? 'light' : 'dark')}
               aria-label={isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
               title={isDark ? 'Tema terang' : 'Tema gelap'}
-              className="w-9 h-9 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border border-[var(--mw-border)] flex items-center justify-center text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer transition"
+              className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border-[1.5px] border-[var(--mw-border)] flex items-center justify-center text-[var(--mw-text)] transition"
             >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? (
+                <Sun className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+              )}
             </button>
 
             <Link
               href="/settings"
               className={`${
                 forceMobile ? 'hidden' : 'hidden sm:inline-flex'
-              } items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-xs font-medium text-[var(--mw-text)]`}
+              } items-center gap-2 pl-2 pr-3 min-h-[44px] rounded-xl bg-[var(--mw-surface-2)] hover:bg-[var(--mw-surface-3)] border-[1.5px] border-[var(--mw-border)] text-xs font-bold text-[var(--mw-text)] transition`}
             >
               <span
-                className="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold text-white"
-                style={{ background: 'var(--mw-primary)' }}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold text-white"
+                style={{ background: 'var(--mw-primary-fill)' }}
+                aria-hidden="true"
               >
                 {(dataset.profile.displayName || 'K').slice(0, 1).toUpperCase()}
               </span>
-              <span className="max-w-24 truncate">{dataset.profile.displayName}</span>
+              <span className="max-w-[96px] truncate">{dataset.profile.displayName}</span>
             </Link>
           </div>
         </header>
 
-        {/* DEMO DATA BANNER */}
         {dataset.profile.isDemoData && (
           <div
-            className="px-4 md:px-6 py-2 border-b border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-2 text-xs"
+            className="px-4 md:px-6 py-2.5 border-b-[1.5px] border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-2 text-xs"
             style={{ background: 'var(--mw-warn-soft)' }}
           >
-            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--mw-text)]">
-              <FlaskConical className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mw-warn)' }} />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--mw-text)]">
+              <FlaskConical
+                className="w-4 h-4 shrink-0"
+                style={{ color: 'var(--mw-warn)' }}
+                aria-hidden="true"
+              />
               <span>Mode Data Dummy 3 Bulan aktif (hanya untuk simulasi).</span>
             </span>
             <button
               type="button"
               onClick={removeDummyData}
-              className="px-2.5 py-1 rounded-lg font-semibold bg-[var(--mw-surface)] border border-[var(--mw-border)] text-[var(--mw-text)] hover:border-[var(--mw-expense)] cursor-pointer transition"
+              className="px-3 min-h-[36px] rounded-xl font-bold bg-[var(--mw-surface)] border-[1.5px] border-[var(--mw-border-strong)] text-[var(--mw-text)] hover:border-[var(--mw-expense)] transition"
             >
               Hapus Data Dummy (Mulai dari 0)
             </button>
@@ -389,14 +527,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className={`flex-1 w-full mx-auto ${
             forceMobile
               ? showChatBar
-                ? 'px-4 py-4 pb-44'
+                ? 'px-4 py-4 pb-48'
                 : 'px-4 py-4 pb-24'
               : forceDesktop
                 ? showChatBar
                   ? 'max-w-7xl px-6 py-6 pb-28'
                   : 'max-w-7xl px-6 py-6 pb-8'
                 : showChatBar
-                  ? 'max-w-7xl px-4 md:px-6 py-4 md:py-6 pb-44 md:pb-28'
+                  ? 'max-w-7xl px-4 md:px-6 py-4 md:py-6 pb-48 md:pb-28'
                   : 'max-w-7xl px-4 md:px-6 py-4 md:py-6 pb-24 md:pb-8'
           }`}
         >
@@ -404,15 +542,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION (< md or forced Mobile mode) */}
+      {/* MOBILE BOTTOM NAVIGATION */}
       {!forceDesktop && (
         <nav
           aria-label="Navigasi bawah mobile"
           className={`${
             forceMobile
-              ? 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] border-x'
+              ? 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] border-x-[1.5px]'
               : 'md:hidden fixed bottom-0 inset-x-0'
-          } z-40 border-t border-[var(--mw-border)] bg-[var(--mw-surface)]/95 backdrop-blur-md px-1.5 pt-1.5 pb-safe`}
+          } z-40 border-t-[1.5px] border-[var(--mw-border)] bg-[var(--mw-surface)] px-1.5 pt-1.5 pb-safe`}
         >
           <div className="flex items-end justify-between max-w-md mx-auto">
             <div className="flex-1 grid grid-cols-2">
@@ -425,42 +563,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               />
             </div>
 
-            {/* Center Side-by-Side Buttons: + Catat & Scan Struk */}
-            <div className="shrink-0 flex items-end gap-1.5 px-1">
+            <div className="shrink-0 flex items-end gap-2 px-1.5">
               <button
                 type="button"
                 onClick={() => openQuickInput({ mode: 'create' })}
                 aria-label="Tambah Transaksi"
-                className="flex flex-col items-center justify-center gap-0.5 py-1 active:scale-95 transition cursor-pointer"
+                className="flex flex-col items-center justify-center gap-0.5 py-0.5 min-w-[48px] transition"
               >
-                <span
-                  className="w-11 h-10 -mt-4 rounded-2xl text-white flex items-center justify-center shadow-lg"
-                  style={{
-                    background: 'linear-gradient(135deg, #0d9488 0%, #059669 100%)',
-                  }}
-                >
-                  <Plus className="w-5 h-5" />
+                <span className="w-12 h-11 -mt-4 rounded-xl mw-btn-accent flex items-center justify-center">
+                  <Plus className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <span className="text-[10px] font-semibold text-[var(--mw-primary)]">Catat</span>
+                <span className="text-[11px] font-bold text-[var(--mw-text)]">Catat</span>
               </button>
 
               <button
                 type="button"
                 onClick={openReceiptScanner}
-                aria-label="Scan Struk AI"
-                className="flex flex-col items-center justify-center gap-0.5 py-1 active:scale-95 transition cursor-pointer"
+                aria-label="Scan Struk"
+                className="flex flex-col items-center justify-center gap-0.5 py-0.5 min-w-[48px] transition"
               >
-                <span
-                  className="w-11 h-10 -mt-4 rounded-2xl flex items-center justify-center shadow-lg border"
-                  style={{
-                    background: 'var(--mw-surface-2)',
-                    borderColor: 'var(--mw-primary)',
-                    color: 'var(--mw-primary)',
-                  }}
-                >
-                  <Camera className="w-5 h-5" />
+                <span className="w-12 h-11 -mt-4 rounded-xl bg-[var(--mw-cream)] border-[1.5px] border-[var(--mw-border-strong)] text-[var(--mw-primary)] flex items-center justify-center active:translate-y-[1px] transition">
+                  <Camera className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <span className="text-[10px] font-semibold text-[var(--mw-primary)]">Scan</span>
+                <span className="text-[11px] font-bold text-[var(--mw-text-muted)]">Scan</span>
               </button>
             </div>
 
@@ -473,12 +598,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               />
 
               <button
+                ref={menuTriggerRef}
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="flex flex-col items-center justify-center gap-0.5 py-1 text-[var(--mw-text-muted)] cursor-pointer"
+                aria-expanded={mobileMenuOpen}
+                aria-haspopup="dialog"
+                className="flex flex-col items-center justify-center gap-0.5 min-h-[44px] py-1 text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] transition"
               >
-                <Menu className="w-5 h-5" />
-                <span className="text-[11px] font-medium">Menu</span>
+                <Menu className="w-5 h-5" aria-hidden="true" />
+                <span className="text-[11px] font-semibold">Menu</span>
               </button>
             </div>
           </div>
@@ -488,25 +616,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* MOBILE MENU DRAWER */}
       {mobileMenuOpen && !forceDesktop && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi lainnya"
           className={`${
-            forceMobile ? 'fixed inset-0 z-50 flex flex-col justify-end items-center' : 'md:hidden fixed inset-0 z-50 flex flex-col justify-end'
+            forceMobile
+              ? 'fixed inset-0 z-50 flex flex-col justify-end items-center'
+              : 'md:hidden fixed inset-0 z-50 flex flex-col justify-end'
           }`}
           style={{ background: 'var(--mw-backdrop)' }}
         >
-          <div className="flex-1 w-full" onClick={() => setMobileMenuOpen(false)} />
+          <button
+            type="button"
+            aria-label="Tutup menu navigasi"
+            onClick={closeMobileMenu}
+            className="flex-1 w-full bg-transparent border-0"
+          />
           <div
             className={`w-full ${
               forceMobile ? 'max-w-[480px]' : ''
-            } bg-[var(--mw-surface)] rounded-t-3xl border-t border-[var(--mw-border)] p-5 pb-safe space-y-4 animate-sheet-up`}
+            } bg-[var(--mw-surface)] rounded-t-3xl border-t-[1.5px] border-[var(--mw-border-strong)] mw-elevated p-5 pb-safe space-y-4 animate-sheet-up`}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between pb-3 mw-divider-dashed">
               <WalletLogo size="sm" />
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                onClick={closeMobileMenu}
+                aria-label="Tutup menu"
+                className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] border border-[var(--mw-border)] text-[var(--mw-text)] flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             <button
@@ -515,18 +654,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 setMobileMenuOpen(false);
                 openReceiptScanner();
               }}
-              className="w-full p-3.5 rounded-2xl border flex items-center justify-center gap-2 text-sm font-semibold text-white cursor-pointer"
-              style={{ background: 'var(--mw-primary)', borderColor: 'var(--mw-primary)' }}
+              className="w-full min-h-[48px] p-3 rounded-xl mw-btn-accent flex items-center justify-center gap-2 text-sm font-extrabold"
             >
-              <Camera className="w-4 h-4 shrink-0" />
-              <span>Scan Struk AI (Kamera / Galeri)</span>
+              <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Scan Struk (Kamera / Galeri)</span>
             </button>
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 { href: '/wallets', label: 'Wallet & Bibit', icon: Wallet },
                 { href: '/budget', label: 'Budget Bulanan', icon: PieChart },
                 { href: '/analytics', label: 'Analitik & Heatmap', icon: BarChart3 },
-                { href: '/advisor', label: 'AI Advisor', icon: Sparkles },
+                { href: '/advisor', label: 'AI Advisor', icon: Compass },
                 { href: '/goals', label: 'Target Tabungan', icon: Target },
                 { href: '/settings', label: 'Settings', icon: Settings },
               ].map((item) => {
@@ -537,14 +675,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="p-3.5 rounded-2xl border flex items-center gap-2.5 text-sm font-medium"
+                    aria-current={active ? 'page' : undefined}
+                    className="p-3.5 min-h-[48px] rounded-2xl border-[1.5px] flex items-center gap-2.5 text-sm font-bold transition"
                     style={{
-                      background: active ? 'var(--mw-primary-soft)' : 'var(--mw-surface-2)',
+                      background: active ? 'var(--mw-primary-soft)' : 'var(--mw-cream)',
                       borderColor: active ? 'var(--mw-primary)' : 'var(--mw-border)',
                       color: active ? 'var(--mw-primary)' : 'var(--mw-text)',
                     }}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -554,16 +693,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* FLOATING QUICK-INPUT CHAT BAR */}
       <FloatingChatBar mobileMenuOpen={mobileMenuOpen} />
-
-      {/* GLOBAL QUICK INPUT SHEET */}
       <QuickInputSheet />
-
-      {/* GLOBAL RECEIPT SCANNER MODAL */}
       <ReceiptScannerModal />
-
-      {/* UNDO TOAST */}
       {toastBanner}
     </div>
   );
@@ -577,17 +709,25 @@ function MobileNavLink({
 }: {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   active: boolean;
 }) {
   return (
     <Link
       href={href}
-      className="flex flex-col items-center justify-center gap-0.5 py-1 transition"
-      style={{ color: active ? 'var(--mw-primary)' : 'var(--mw-text-muted)' }}
+      aria-current={active ? 'page' : undefined}
+      className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] py-1 transition ${
+        active ? 'font-bold text-[var(--mw-primary)]' : 'font-medium text-[var(--mw-text-muted)]'
+      }`}
     >
-      <Icon className="w-5 h-5" />
-      <span className="text-[11px] font-medium">{label}</span>
+      {active && (
+        <span
+          className="absolute top-0 w-6 h-1 rounded-b-full bg-[var(--mw-primary)]"
+          aria-hidden="true"
+        />
+      )}
+      <Icon className="w-5 h-5" aria-hidden={true} />
+      <span className="text-[11px]">{label}</span>
     </Link>
   );
 }

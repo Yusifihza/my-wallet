@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Camera,
   Check,
@@ -22,6 +22,7 @@ import {
   parseAmountExpression,
   transactionsToCSV,
 } from '@/lib/finance';
+import { useEscapeKey } from '@/lib/useEscapeKey';
 import { todayISO } from '@/lib/seed';
 import type { RecurringRule, Transaction, TransactionType } from '@/types/finance';
 
@@ -65,6 +66,9 @@ export function TransactionsView() {
   const [recSubId, setRecSubId] = useState('');
   const [recGoalId, setRecGoalId] = useState('');
   const [recProdId, setRecProdId] = useState('');
+
+  const closeRecModalOnEsc = useCallback(() => setShowRecModal(false), []);
+  useEscapeKey(showRecModal, closeRecModalOnEsc);
   const [recDay, setRecDay] = useState('1');
   const [recFreq, setRecFreq] = useState<RecurringRule['frequency']>('monthly');
   const [recNextRun, setRecNextRun] = useState('');
@@ -361,7 +365,7 @@ export function TransactionsView() {
                 type="button"
                 onClick={() => openQuickInput({ mode: 'create' })}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-                style={{ background: 'var(--mw-primary)' }}
+                style={{ background: 'var(--mw-primary-fill)' }}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Catat</span>
@@ -372,7 +376,7 @@ export function TransactionsView() {
               type="button"
               onClick={() => openRecModal()}
               className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-              style={{ background: 'var(--mw-primary)' }}
+              style={{ background: 'var(--mw-primary-fill)' }}
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Jadwal Rutin</span>
@@ -467,25 +471,27 @@ export function TransactionsView() {
                         <button
                           type="button"
                           onClick={() => openRecModal(rule)}
-                          className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer"
+                          className="w-9 h-9 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center"
+                          aria-label={`Edit jadwal ${rule.label}`}
                           title="Edit jadwal"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteRecurringRule(rule.id)}
-                          className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-dim)] hover:text-red-400 cursor-pointer"
+                          className="w-9 h-9 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-dim)] hover:text-[var(--mw-expense)] flex items-center justify-center"
+                          aria-label={`Hapus jadwal ${rule.label}`}
                           title="Hapus jadwal"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                       <button
                         type="button"
                         onClick={() => executeRecurringRule(rule.id)}
                         className="px-3 py-1.5 rounded-xl font-semibold text-white inline-flex items-center gap-1 cursor-pointer"
-                        style={{ background: 'var(--mw-primary)' }}
+                        style={{ background: 'var(--mw-primary-fill)' }}
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Catat Sekarang</span>
@@ -513,9 +519,10 @@ export function TransactionsView() {
                   <button
                     type="button"
                     onClick={closeRecModal}
-                    className="p-1.5 rounded-lg bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] cursor-pointer"
+                    aria-label="Tutup modal jadwal berulang"
+                    className="w-11 h-11 rounded-xl bg-[var(--mw-surface-2)] text-[var(--mw-text-muted)] flex items-center justify-center"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -742,7 +749,7 @@ export function TransactionsView() {
                   <button
                     type="submit"
                     className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                    style={{ background: 'var(--mw-primary)' }}
+                    style={{ background: 'var(--mw-primary-fill)' }}
                   >
                     {editingRecId ? 'Simpan Perubahan' : 'Simpan Jadwal'}
                   </button>
@@ -830,7 +837,7 @@ export function TransactionsView() {
             type="button"
             onClick={() => openQuickInput({ mode: 'create' })}
             className="px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
-            style={{ background: 'var(--mw-primary)' }}
+            style={{ background: 'var(--mw-primary-fill)' }}
           >
             + Catat Transaksi
           </button>
@@ -960,7 +967,7 @@ export function TransactionsView() {
                           {toW ? ` → ${toW.name}` : ''}
                         </td>
                         <td className="py-3 px-4 max-w-xs truncate text-[var(--mw-text-muted)]">
-                          {tx.note || '—'}
+                          {tx.note || '-'}
                           {tx.fee > 0 && (
                             <span className="ml-1.5 text-[var(--mw-text-dim)]">
                               (Admin {formatIDR(tx.fee, privacy)})
@@ -979,26 +986,29 @@ export function TransactionsView() {
                             <button
                               type="button"
                               onClick={() => openQuickInput({ mode: 'edit', transaction: tx })}
+                              aria-label={`Edit transaksi ${title}`}
                               title="Edit"
-                              className="p-1.5 rounded-lg hover:bg-[var(--mw-surface-3)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer"
+                              className="w-8 h-8 rounded-lg hover:bg-[var(--mw-surface-3)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center"
                             >
-                              <Pencil className="w-3.5 h-3.5" />
+                              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDuplicate(tx)}
+                              aria-label={`Duplikat transaksi ${title}`}
                               title="Duplikat ke hari ini"
-                              className="p-1.5 rounded-lg hover:bg-[var(--mw-surface-3)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] cursor-pointer"
+                              className="w-8 h-8 rounded-lg hover:bg-[var(--mw-surface-3)] text-[var(--mw-text-muted)] hover:text-[var(--mw-text)] flex items-center justify-center"
                             >
-                              <Copy className="w-3.5 h-3.5" />
+                              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
                               onClick={() => deleteTransaction(tx.id)}
+                              aria-label={`Hapus transaksi ${title}`}
                               title="Hapus"
-                              className="p-1.5 rounded-lg hover:bg-red-500/15 text-[var(--mw-text-muted)] hover:text-red-400 cursor-pointer"
+                              className="w-8 h-8 rounded-lg hover:bg-[var(--mw-expense-soft)] text-[var(--mw-text-muted)] hover:text-[var(--mw-expense)] flex items-center justify-center"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         </td>
