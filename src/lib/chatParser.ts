@@ -567,14 +567,44 @@ export function parseChatInput(raw: string, ctx: ChatParserContext): ChatParseRe
       });
     };
 
-    // Build keyword -> subcategory candidates (user data first, then built-in dictionary)
+    // Build keyword -> subcategory candidates (user data first, then built-in dictionary).
+    // If a specific subcategory in the same category claims a keyword (e.g. "makan" -> Makanan Pokok),
+    // let it win over a legacy generic "Umum" alias in that category.
+    const dict = catType === 'expense' ? EXPENSE_DICT : catType === 'income' ? INCOME_DICT : [];
+    const specificClaimByCat = new Map<string, Set<string>>();
+    const markSpecificClaim = (catId: string, kw: string) => {
+      let set = specificClaimByCat.get(catId);
+      if (!set) {
+        set = new Set();
+        specificClaimByCat.set(catId, set);
+      }
+      set.add(kw);
+    };
+
+    for (const s of subs) {
+      if (s.name.toLowerCase() === 'umum') continue;
+      markSpecificClaim(s.categoryId, s.name.toLowerCase());
+      for (const a of s.aliases ?? []) {
+        const al = a.toLowerCase().trim();
+        if (al) markSpecificClaim(s.categoryId, al);
+      }
+    }
+    for (const entry of dict) {
+      if (entry.sub.toLowerCase() === 'umum') continue;
+      const s = resolveSub(entry.sub, entry.cat);
+      if (s) for (const kw of entry.kw) markSpecificClaim(s.categoryId, kw);
+    }
+
     const kwMap: { kw: string; subId: string }[] = [];
     for (const s of subs) {
-      if (s.name.toLowerCase() !== 'umum') kwMap.push({ kw: s.name.toLowerCase(), subId: s.id });
+      const isUmum = s.name.toLowerCase() === 'umum';
+      if (!isUmum) kwMap.push({ kw: s.name.toLowerCase(), subId: s.id });
       for (const a of s.aliases ?? []) {
         const al = a.toLowerCase().trim();
         // Skip aliases that are wallet names (e.g. "jago", "krom", "bibit") to avoid false hits
-        if (al && !ctx.wallets.some((w) => w.name.toLowerCase() === al)) kwMap.push({ kw: al, subId: s.id });
+        if (!al || ctx.wallets.some((w) => w.name.toLowerCase() === al)) continue;
+        if (isUmum && specificClaimByCat.get(s.categoryId)?.has(al)) continue;
+        kwMap.push({ kw: al, subId: s.id });
       }
     }
     for (const c of cats) {
@@ -582,7 +612,6 @@ export function parseChatInput(raw: string, ctx: ChatParserContext): ChatParseRe
         subs.find((s) => s.categoryId === c.id);
       if (umum && c.name.toLowerCase() !== 'lainnya') kwMap.push({ kw: c.name.toLowerCase(), subId: umum.id });
     }
-    const dict = catType === 'expense' ? EXPENSE_DICT : catType === 'income' ? INCOME_DICT : [];
     for (const entry of dict) {
       const s = resolveSub(entry.sub, entry.cat);
       if (s) for (const kw of entry.kw) kwMap.push({ kw, subId: s.id });

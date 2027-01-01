@@ -368,9 +368,9 @@ const RAW_CATEGORIES: RawCategorySeed[] = [
     icon: 'utensils',
     color: '#f97316',
     subs: [
-      { id: 'sub_exp_makan_umum', name: 'Umum', monthlyBudget: null, aliases: ['makan', 'minum', 'fnb'], defaultNotes: ['Makan'] },
+      { id: 'sub_exp_makan_umum', name: 'Umum', monthlyBudget: null, aliases: ['minum', 'fnb'], defaultNotes: ['Makan'] },
       { id: 'sub_exp_kafe', name: 'Kafe', monthlyBudget: 100000, aliases: ['kopi', 'coffee', 'ngopi', 'sbux', 'starbucks', 'fore', 'kenangan'], defaultNotes: ['Kopi pagi', 'Es kopi susu', 'WFC kafe'] },
-      { id: 'sub_exp_makan_pokok', name: 'Makanan Pokok', monthlyBudget: 300000, aliases: ['nasi', 'warteg', 'makan siang', 'makan malam', 'sarapan', 'gofood', 'grabfood'], defaultNotes: ['Makan siang', 'Makan malam', 'Sarapan'] },
+      { id: 'sub_exp_makan_pokok', name: 'Makanan Pokok', monthlyBudget: 300000, aliases: ['makan', 'nasi', 'warteg', 'makan siang', 'makan malam', 'sarapan', 'gofood', 'grabfood'], defaultNotes: ['Makan siang', 'Makan malam', 'Sarapan'] },
       { id: 'sub_exp_restoran', name: 'Restoran', monthlyBudget: null, aliases: ['resto', 'dinner', 'makan bareng'], defaultNotes: ['Makan di restoran'] },
       { id: 'sub_exp_jajanan', name: 'Jajanan', monthlyBudget: null, aliases: ['snack', 'cemilan', 'boba', 'gorengan', 'es krim'], defaultNotes: ['Jajan sore', 'Snack'] },
     ],

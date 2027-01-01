@@ -57,6 +57,23 @@ describe('chatParser — expense & income', () => {
     expect(subName(p('gojek ke kantor 18rb gopay').subcategoryId)).toBe('Taksi/Ojol');
   });
 
+  it('maps standalone "makan" directly to Makanan Pokok (including legacy Umum aliases)', () => {
+    const fresh = p('makan 20rb tunai');
+    expect(fresh.type).toBe('expense');
+    expect(subName(fresh.subcategoryId)).toBe('Makanan Pokok');
+
+    // Simulate existing user DB where Umum still carries legacy "makan" alias
+    const legacySubs = seed.subcategories.map((s) =>
+      s.id === 'sub_exp_makan_umum'
+        ? { ...s, aliases: ['makan', 'minum', 'fnb'] }
+        : s.id === 'sub_exp_makan_pokok'
+          ? { ...s, aliases: ['nasi', 'warteg'] }
+          : s
+    );
+    const legacy = parseChatInput('makan 20rb tunai', { ...ctx, subcategories: legacySubs });
+    expect(subName(legacy.subcategoryId)).toBe('Makanan Pokok');
+  });
+
   it('gaji 8jt jago -> Income • Gaji • Jago', () => {
     const r = p('gaji 8jt jago');
     expect(r.type).toBe('income');
