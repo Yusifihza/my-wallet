@@ -80,7 +80,7 @@ ${question}`;
     const aiRes = await callGeminiGenerateContent({
       apiKey,
       parts: [{ text: prompt }],
-      maxOutputTokens: 1500,
+      maxOutputTokens: 2048,
     });
 
     if (aiRes.ok && aiRes.text) {
@@ -88,6 +88,7 @@ ${question}`;
         answer: aiRes.text,
         topic: localFallback.topic,
         engine: 'gemini',
+        model: aiRes.model,
       });
     }
 

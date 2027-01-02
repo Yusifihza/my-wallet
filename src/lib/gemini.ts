@@ -24,15 +24,16 @@ export interface GeminiCallFailure {
 export type GeminiCallResult = GeminiCallSuccess | GeminiCallFailure;
 
 /**
- * Active free-tier multimodal Gemini models as of late 2026.
- * New Google AI Studio projects cannot access legacy 2.0 / 2.5-flash models (HTTP 404),
- * so current 3.x / 4-hydrogen models are tried first, with legacy 2.5 kept as fallback.
+ * Active free-tier multimodal Gemini models as of early 2027.
+ * Gemini Helium (released Dec 18, 2026) is the newest free-tier successor to Gemini 4 Hydrogen,
+ * with automatic fallback to Hydrogen, 3.x Flash-Lite/Flash, and legacy 2.5 models.
  */
 export const PRIMARY_GEMINI_MODELS = [
+  'gemini-helium',
+  'gemini-4-hydrogen',
   'gemini-3.5-flash-lite',
   'gemini-3.8-flash',
   'gemini-3.6-flash',
-  'gemini-4-hydrogen',
   'gemini-3.1-flash-lite',
   'gemini-2.5-flash-lite',
   'gemini-2.5-flash',
@@ -43,9 +44,10 @@ const EXCLUDED_MODEL_PATTERN =
 
 function scoreDiscoveredModel(id: string): number {
   let score = 0;
-  if (/flash-lite/i.test(id)) score += 40;
+  if (/helium/i.test(id)) score += 65;
+  else if (/hydrogen/i.test(id)) score += 52;
+  else if (/flash-lite/i.test(id)) score += 40;
   else if (/flash/i.test(id)) score += 35;
-  else if (/hydrogen/i.test(id)) score += 32;
   else if (/gemma/i.test(id)) score += 10;
   if (/gemini-4/i.test(id)) score += 20;
   else if (/gemini-3\.8/i.test(id)) score += 18;
@@ -54,6 +56,12 @@ function scoreDiscoveredModel(id: string): number {
   else if (/gemini-3/i.test(id)) score += 12;
   if (/preview|exp/i.test(id)) score -= 5;
   return score;
+}
+
+function supportsThinkingLevel(model: string): boolean {
+  // thinkingConfig.thinkingLevel is supported on Gemini Helium, Gemini 4, and Gemini 3.x,
+  // and must NOT be sent to Gemini 2.5 or earlier models (returns HTTP 400).
+  return /^gemini-(?:helium|4-|3\.)/i.test(model);
 }
 
 async function discoverAvailableModels(
@@ -93,7 +101,7 @@ function extractResponseText(payload: {
   candidates?: Array<{ content?: { parts?: GeminiPart[] } }>;
 }): string {
   const parts = payload.candidates?.[0]?.content?.parts ?? [];
-  // Prefer non-thought text parts (Gemini 3.x / 2.5 thinking models may emit thought parts first)
+  // Prefer non-thought text parts (Gemini Helium / 4 / 3.x / 2.5 thinking models may emit thought parts first)
   const answerText = parts
     .filter((p) => !p.thought && typeof p.text === 'string')
     .map((p) => p.text ?? '')
@@ -116,18 +124,23 @@ export async function callGeminiGenerateContent(options: {
   const { apiKey, parts, jsonMode = false, maxOutputTokens = 4096 } = options;
 
   // Avoid deprecated sampling parameters (temperature, topP, topK, candidateCount)
-  // so requests stay 100% compatible with Gemini 3.5+, 3.8, 4 Hydrogen, and 2.5.
-  const generationConfig: Record<string, unknown> = {
+  // so requests stay compatible with Gemini Helium, 4 Hydrogen, 3.x, and 2.5.
+  const baseGenerationConfig: Record<string, unknown> = {
     maxOutputTokens,
   };
   if (jsonMode) {
-    generationConfig.responseMimeType = 'application/json';
+    baseGenerationConfig.responseMimeType = 'application/json';
   }
 
-  const bodyJson = JSON.stringify({
-    contents: [{ role: 'user', parts }],
-    generationConfig,
-  });
+  const buildBody = (model: string): string => {
+    const generationConfig: Record<string, unknown> = supportsThinkingLevel(model)
+      ? { ...baseGenerationConfig, thinkingConfig: { thinkingLevel: 'LOW' } }
+      : baseGenerationConfig;
+    return JSON.stringify({
+      contents: [{ role: 'user', parts }],
+      generationConfig,
+    });
+  };
 
   const tried = new Set<string>();
   const errors: string[] = [];
@@ -144,7 +157,7 @@ export async function callGeminiGenerateContent(options: {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: bodyJson,
+          body: buildBody(model),
         });
 
         if (res.status === 401 || res.status === 403) {

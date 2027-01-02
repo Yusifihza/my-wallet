@@ -392,7 +392,7 @@ export function AdvisorView() {
           </div>
 
           <div className="p-3 rounded-2xl bg-[var(--mw-surface-2)] text-[11px] text-[var(--mw-text-muted)] leading-relaxed">
-            Saat <code className="font-mono text-[var(--mw-primary)]">GEMINI_API_KEY</code> dipasang di Vercel, chat ini otomatis ditenagai <b>Gemini 2.5 Flash</b>. Tanpa API key, mesin analitik lokal tetap menjawab dengan angka real dari datamu.
+            Saat <code className="font-mono text-[var(--mw-primary)]">GEMINI_API_KEY</code> dipasang di Vercel, chat ini otomatis ditenagai <b>Gemini Helium</b> (dengan fallback otomatis ke Hydrogen &amp; Flash-Lite). Tanpa API key, mesin analitik lokal tetap menjawab dengan angka real dari datamu.
           </div>
         </div>
       </div>
